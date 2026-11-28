@@ -20,7 +20,8 @@
 
 - Wake adjusted with ±15 min steppers only.
 - Free range, with an "likely off" line outside `wakeRange`.
-- "Tomorrow" on pill and title always, also after midnight; date line disambiguates.
+- "Tomorrow" on pill and title, also after midnight; date line disambiguates. Except when the wake is the real one (source `awake`): then "Today", since the day is already starting (developer's call). Known overlap: under a live night after midnight, `windowTitle` also calls the day before it "Today" when paging back; the date lines differ, accepted.
+- The detail's past-day row reads "Today" under a Tomorrow forecast and "Yesterday" under a Today forecast.
 - History counted from the assumed wake (see above).
 - No snap-back timer on the forecast; it closes through `showLive` and when the morning starts.
 - If the baby is already awake in the early morning (no sleep running, last sleep ended inside the coming morning's `wakeRange`) while the ring is still night, the assumed wake is that real wake, source `awake`. Asked for by the developer: peeking at the day in the morning should start from the actual wake, not need stepping to it. The ring stays night for up to the age's `awake` minutes after a wake that isn't within `onTime` of the usual wake (`plans/implan-on-time-wake/`), so this window is real.

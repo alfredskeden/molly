@@ -4,7 +4,7 @@ GitHub issue #54 (the agreed spec, with Gherkin scenarios). Builds on `plans/imp
 
 ## Outcome
 
-During the live night, a parent taps **Tomorrow ›** and sees the coming day as a forecast: a day ring with tomorrow's likely naps and bedtime, planned from an assumed morning wake (the real one, when the baby is already up in the early morning). The wake is stated ("Assuming wake at 06:45 (usual)") and can be nudged ±15 min; the plan follows. Nothing is stored or sent to Baby Buddy. Tapping a forecast sleep opens its detail, read-only. `‹ Tonight` (or Android back) returns to the live night; the morning wake closes the forecast by itself.
+During the live night, a parent taps **Tomorrow ›** (**Today ›** once the baby is up in the early morning) and sees the coming day as a forecast: a day ring with tomorrow's likely naps and bedtime, planned from an assumed morning wake (the real one, when the baby is already up in the early morning). The wake is stated ("Assuming wake at 06:45 (usual)") and can be nudged ±15 min; the plan follows. Nothing is stored or sent to Baby Buddy. Tapping a forecast sleep opens its detail, read-only. `‹` with the live night's title (or Android back) returns to the live night; the morning wake closes the forecast by itself.
 
 Web and Android. Not in the widgets, the lock-screen notification or nap reminders.
 
@@ -13,17 +13,17 @@ Web and Android. Not in the widgets, the lock-screen notification or nap reminde
 | Question | Decision |
 | --- | --- |
 | When is it offered | Only while the live window is a night (`liveWindow.kind === 'night'`), on the live view, and only when `tomorrowPlan` returns a plan (birth date known, age 6 weeks–36 months at the assumed wake). Not in the evening before bedtime, not on past rings. |
-| Where the entry is | A row in the window row's place above the tiles on the live night (the window row is empty at night): `Tomorrow ›` as an `InkButton`. |
+| Where the entry is | A row in the window row's place above the tiles on the live night (the window row is empty at night): `Tomorrow ›` (or `Today ›`, see Labels) as an `InkButton`. |
 | The assumed wake | In order: (1) **already awake**: no sleep running and the last sleep ended inside the coming morning's wake range (`wakeRange` for the day of the live night's `end`) → that sleep's end, source `awake` ("Assuming wake at 06:20 (awake)"). This is the early-morning case: the baby is up but the ring is still night until the day is confirmed, and the peek should start from the real wake without stepping to it. (2) Otherwise `usualWakeAfter(rhythm, liveNight.start)`, which is the live night's `end`: source `usual` when `rhythm.wakeLearned`, otherwise `Day starts` (`rhythm.wake` is then the setting). (3) If that time has already passed (baby still asleep past the usual wake), the next quarter hour after now, with no source in brackets. A night waking (a sleep end before the range) is not a wake. |
 | Adjusting | ±15 min steppers. Per view only: plain React state, reset whenever the forecast opens. |
 | How far | Free. When the wake falls outside the morning-wake range the app accepts for that day (`wakeRange` in `day-window.ts`: the age's `before`/`after` around the usual wake and Day starts), a line says the forecast is likely off. No hard stop. |
-| Labels | Pill and title say **Tomorrow** always, also after midnight; the date line under the title (`windowDate`) says which day. |
+| Labels | Pill and title say **Tomorrow**, also after midnight; the date line under the title (`windowDate`) says which day. Exception: when the wake is the real one (source `awake`: the baby is up in the morning, not a night waking), the day is already starting, so pill and title say **Today**. The header's back pill names the live night by its own title (`windowTitle`: `Tonight` / `Last night`), not a fixed word. |
 | History | Tomorrow is planned as if it were the wake: past days counted back from the assumed wake (`pastDays(sleeps, withoutPlan(rhythm), wakeAt, 14)`), so the day just ended counts, before and after midnight alike. The usual wake/bedtime stay as the app's rhythm has them. |
 | Skips | None. Today's skips never carry over. Short naps today don't move tomorrow's bedtime (`earlier: 0`). |
 | Window width | Unchanged: the same `predictSleep` chain `dayPlan` runs, so each window is as wide as the same nap's would be today. |
 | Look | A day ring (`kind: 'day'`, wake → end of bedtime window) with only likely-sleep outlines, all faint (none `next`), labelled with clock times instead of "in 1h 16m". Centre: `Forecast` / the assumed wake / `naps · bedtime` summary. No logged sleeps, marks or needs on it. |
-| Detail | `LikelyPanel` with `onWhy`, `onSkip`, `onStart`, `bell` all null. Its "yesterday" row is the day before the forecast day (today), labelled **Today**. `when` stays relative to now. |
-| Leaving | `‹ Tonight` in the header, Android back (after closing an open detail), the live window turning to day, the "back to live" return rule (`useOnLive`), a child switch. No one-minute snap-back timer (past rings have one; the forecast is read and adjusted). |
+| Detail | `LikelyPanel` with `onWhy`, `onSkip`, `onStart`, `bell` all null. Its "yesterday" row is the day before the forecast day, labelled from the parent's side: **Today** under a "Tomorrow" forecast (the day just ended), **Yesterday** under a "Today" forecast. `when` stays relative to now. |
+| Leaving | `‹` (the live night's title) in the header, Android back (after closing an open detail), the live window turning to day, the "back to live" return rule (`useOnLive`), a child switch. No one-minute snap-back timer (past rings have one; the forecast is read and adjusted). |
 
 ## Design
 
@@ -57,7 +57,7 @@ The dashboard is live or showing a past window (`viewKey`, `showingPrevious`, `l
 
 - **`features/tomorrow/model.ts`** (pure, unit-tested): from the live window, rhythm, sleeps, birth date, now and the stepper offset, gives `null` (not offered) or `{ wake, source, plan, offRange, window, ghosts, centre, title, date, disclaimer }`.
 - **`features/tomorrow/use-tomorrow.ts`**: `open`, `close`, `step(±15)` state; closes itself when the live window stops being a night.
-- **Dashboard**: `showLive` also closes the forecast (so return, child switch and "Back to now" paths all close it); Android back order becomes editor → likely panel → picker → forecast/past window. In forecast mode: header is the `Pager` with `‹ Tonight` and no `›` (make `Pager`'s `next` optional, and let `previous` show the live pill as `next` does today), the ring gets the forecast window and ghosts only, `select` opens the forecast's `likelyDetail`, the panel area shows the stepper row (`− 15`, `Assuming wake at 06:45 (usual)`, `+ 15`), the off-range line when set, the disclaimer (`disclaimer(plan[0], ageMonths)`), then nothing else (no tiles: nothing to log on a forecast).
+- **Dashboard**: `showLive` also closes the forecast (so return, child switch and "Back to now" paths all close it); Android back order becomes editor → likely panel → picker → forecast/past window. In forecast mode: header is the `Pager` with `‹` plus the live night's title and no `›` (make `Pager`'s `next` optional, and let `previous` show the live pill as `next` does today), the ring gets the forecast window and ghosts only, `select` opens the forecast's `likelyDetail`, the panel area shows the stepper row (`− 15`, `Assuming wake at 06:45 (usual)`, `+ 15`), the off-range line when set, the disclaimer (`disclaimer(plan[0], ageMonths)`), then nothing else (no tiles: nothing to log on a forecast).
 - **Copy**: `Tomorrow`, `Forecast`, the "assuming wake" line, the off-range line and the detail's `Today` row label are new strings. Follow how `copy.ts` handles the likely panel's labels (themed with a `PLAIN` twin for screen readers).
 
 ## Steps
@@ -88,7 +88,7 @@ TDD in `packages/core` and for `features/tomorrow/model.ts` (Vitest, Given / Whe
   - No birth date, under 6 weeks or 36 months+ at the wake → empty.
   - `wakeOffRange`: inside → false; one minute past the range's edge → true; both edges.
 - [ ] **4. Ring and detail helpers**: `ringGhosts` forecast option (all faint, clock labels); `likelyDetail` with `day: wakeAt` gives today's sleep as `yesterday`; the centre text.
-- [ ] **5. `features/tomorrow/model.ts`** (unit tests): offered only on a live night with a plan; the stepper offset moves the wake and the plan; offset reset on open; `title` is `Tomorrow` before and after midnight; `offRange` set past the range.
+- [ ] **5. `features/tomorrow/model.ts`** (unit tests): offered only on a live night with a plan; the stepper offset moves the wake and the plan; offset reset on open; `title` (pill and header) is `Tomorrow` at 22:00 and at 02:00, `Today` when the wake source is `awake`, and stays `Today` after stepping from that wake; the detail's past-day row label is `Today` / `Yesterday` to match; `offRange` set past the range.
 - [ ] **6. Wire the dashboard** (Design → App). No TDD; `pnpm typecheck` and `pnpm lint` green, the existing dashboard specs green.
 - [ ] **7. Playwright** `e2e/tests/tomorrow.spec.ts`, one test per Gherkin scenario in issue #54 that the web can show (all but Android back), seeded with the issue's fixture days and `page.clock`. Check that no request other than GETs leaves while the forecast is open.
 - [ ] **8. Docs**: `CLAUDE.md` "Next-sleep prediction" (one sentence: tomorrow's forecast during the night, `tomorrowPlan`, nothing stored); doc comments of `dayPlan`, `planFrom`, `historyAt`, `likelyDetail`, `ringGhosts`; `plans/README.md` row.

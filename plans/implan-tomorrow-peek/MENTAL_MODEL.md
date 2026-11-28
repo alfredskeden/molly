@@ -8,10 +8,10 @@ At night, the parent can look at tomorrow: the same day plan Molly shows during 
 
 ```mermaid
 flowchart LR
-    N["Live night ring<br/>row: Tomorrow ›"] -- tap --> F["Forecast<br/>‹ Tonight · Tomorrow · Sat 29 Nov"]
+    N["Live night ring<br/>row: Tomorrow ›<br/>(Today › once up in the morning)"] -- tap --> F["Forecast<br/>‹ Tonight · Tomorrow · Sat 29 Nov"]
     F -- "‹ Tonight / back" --> N
     F -- "morning starts" --> D["Live day ring<br/>(today's real plan)"]
-    F -- "tap a nap" --> P["Detail, read-only<br/>Today · Usually · Later"]
+    F -- "tap a nap" --> P["Detail, read-only<br/>Today (or Yesterday) · Usually · Later"]
     P -- close --> F
 ```
 
@@ -25,7 +25,7 @@ On the forecast:
 
 Only on the **live night**. Not in the evening before bedtime, not on past rings, not outside 6 weeks–36 months, never in widgets or the lock-screen notification.
 
-It says **Tomorrow** even at 02:00; the date line under it says which day.
+It says **Tomorrow** even at 02:00; the date line under it says which day. Once the baby is up in the early morning (the real wake is used), it says **Today**: that day is already starting.
 
 ## How the plan is made
 

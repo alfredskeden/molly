@@ -37,7 +37,7 @@ Method as in `CLAUDE.md`: core and model rules TDD in Vitest (Given / When / The
 
 - [ ] Offered only on a live night with a plan: not on a live day, not without a band.
 - [ ] Stepping ±15 moves the wake and the plan; opening again starts from the default.
-- [ ] Title is "Tomorrow" before and after midnight; the date line names the forecast day.
+- [ ] Pill and title are "Tomorrow" at 22:00 and 02:00, "Today" when the baby is up in the morning (and after stepping from that wake); the date line names the forecast day; the detail's past-day row reads "Today" / "Yesterday" to match.
 - [ ] Off-range flag set and cleared as the wake crosses the range.
 
 ## Web flows (`e2e/tests/tomorrow.spec.ts`, `pnpm e2e`)
@@ -48,11 +48,11 @@ One test per scenario of issue #54 the web can show:
 - [ ] Opening shows nap 1, nap 2 and bedtime, "Assuming wake at 06:45 (usual)" and the estimate disclaimer.
 - [ ] With fewer than 3 days of wakes and Day starts 07:00: "Assuming wake at 07:00 (Day starts)".
 - [ ] A skip today doesn't remove a nap tomorrow.
-- [ ] Night sleep stopped at 06:05, clock 06:30 (still night): "Assuming wake at 06:05 (awake)", no stepping needed.
+- [ ] Night sleep stopped at 06:05, clock 06:30 (still night): the pill reads "Today", and the forecast says "Assuming wake at 06:05 (awake)", no stepping needed.
 - [ ] +15 three times: "Assuming wake at 07:30" and every window moved; late enough: nap 1 and bedtime only; the off-range line appears outside the range.
 - [ ] Closing and opening again: back to 06:45.
 - [ ] Tapping nap 2 opens its detail without bell, Start sleep, Skip or Why.
-- [ ] `‹ Tonight` returns to the live night.
+- [ ] `‹` (named after the live night) returns to the live night.
 - [ ] Moving the clock past a logged morning wake: today's real plan, no forecast.
 - [ ] No POST, PATCH or DELETE leaves while the forecast is open.
 - [ ] Accessibility spec stays green with the forecast open (labels on the steppers and the pill).
