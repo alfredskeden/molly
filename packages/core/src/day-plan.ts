@@ -38,7 +38,8 @@ export type PlannedSleep = NextSleep & { skipped: boolean };
  * oldest first: it stays in the plan, marked and at the skipped window, and bedtime moves earlier by
  * its usual length. Short naps today move it earlier too, by `shortNapShare` of their shortfall; with
  * the skips, at most `earliestBy`. Bedtime is never skipped. A sleep of 15 min or more moves the wake and so ends them,
- * as does a running nap (its assumed wake is the anchor).
+ * as does a running nap (its assumed wake is the anchor). The chain itself is `planFrom`, from the
+ * context `sleepContext` builds from now; tomorrow's forecast runs it from an assumed wake (`tomorrowPlan`).
  */
 export function dayPlan(
   sleeps: Sleep[],
