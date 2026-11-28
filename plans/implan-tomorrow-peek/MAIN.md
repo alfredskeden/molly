@@ -4,7 +4,7 @@ GitHub issue #54 (the agreed spec, with Gherkin scenarios). Builds on `plans/imp
 
 ## Outcome
 
-During the live night, a parent taps **Tomorrow ›** and sees the coming day as a forecast: a day ring with tomorrow's likely naps and bedtime, planned from an assumed morning wake. The wake is stated ("Assuming wake at 06:45 (usual)") and can be nudged ±15 min; the plan follows. Nothing is stored or sent to Baby Buddy. Tapping a forecast sleep opens its detail, read-only. `‹ Tonight` (or Android back) returns to the live night; the morning wake closes the forecast by itself.
+During the live night, a parent taps **Tomorrow ›** and sees the coming day as a forecast: a day ring with tomorrow's likely naps and bedtime, planned from an assumed morning wake (the real one, when the baby is already up in the early morning). The wake is stated ("Assuming wake at 06:45 (usual)") and can be nudged ±15 min; the plan follows. Nothing is stored or sent to Baby Buddy. Tapping a forecast sleep opens its detail, read-only. `‹ Tonight` (or Android back) returns to the live night; the morning wake closes the forecast by itself.
 
 Web and Android. Not in the widgets, the lock-screen notification or nap reminders.
 
@@ -14,7 +14,7 @@ Web and Android. Not in the widgets, the lock-screen notification or nap reminde
 | --- | --- |
 | When is it offered | Only while the live window is a night (`liveWindow.kind === 'night'`), on the live view, and only when `tomorrowPlan` returns a plan (birth date known, age 6 weeks–36 months at the assumed wake). Not in the evening before bedtime, not on past rings. |
 | Where the entry is | A row in the window row's place above the tiles on the live night (the window row is empty at night): `Tomorrow ›` as an `InkButton`. |
-| The assumed wake | `usualWakeAfter(rhythm, liveNight.start)`, which is the live night's `end`. Source `usual` when `rhythm.wakeLearned`, otherwise `Day starts` (`rhythm.wake` is then the setting). If that time has already passed (baby still asleep past the usual wake), the next quarter hour after now, with no source in brackets. |
+| The assumed wake | In order: (1) **already awake**: no sleep running and the last sleep ended inside the coming morning's wake range (`wakeRange` for the day of the live night's `end`) → that sleep's end, source `awake` ("Assuming wake at 06:20 (awake)"). This is the early-morning case: the baby is up but the ring is still night until the day is confirmed, and the peek should start from the real wake without stepping to it. (2) Otherwise `usualWakeAfter(rhythm, liveNight.start)`, which is the live night's `end`: source `usual` when `rhythm.wakeLearned`, otherwise `Day starts` (`rhythm.wake` is then the setting). (3) If that time has already passed (baby still asleep past the usual wake), the next quarter hour after now, with no source in brackets. A night waking (a sleep end before the range) is not a wake. |
 | Adjusting | ±15 min steppers. Per view only: plain React state, reset whenever the forecast opens. |
 | How far | Free. When the wake falls outside the morning-wake range the app accepts for that day (`wakeRange` in `day-window.ts`: the age's `before`/`after` around the usual wake and Day starts), a line says the forecast is likely off. No hard stop. |
 | Labels | Pill and title say **Tomorrow** always, also after midnight; the date line under the title (`windowDate`) says which day. |
@@ -35,9 +35,9 @@ Web and Android. Not in the widgets, the lock-screen notification or nap reminde
 - **`day-plan.ts`**: the loop body of `dayPlan` (from `predictSleep` of the anchor to the pushed bedtime) becomes `planFrom(context, skips, now, tuning, nextTuning)`. `dayPlan` = `sleepContext` + `planFrom` + its `dropAfter` check.
 - **New `packages/core/src/tomorrow.ts`**:
   ```ts
-  export type TomorrowWake = { at: Date; source: 'usual' | 'dayStarts' | null };
-  /** The assumed wake after the live night (see Decisions). */
-  export function tomorrowWake(rhythm: DayRhythm, night: { start: Date }, now: Date): TomorrowWake;
+  export type TomorrowWake = { at: Date; source: 'awake' | 'usual' | 'dayStarts' | null };
+  /** The assumed wake after the live night (see Decisions): the real one if the baby is already up in the morning range. */
+  export function tomorrowWake(sleeps: Sleep[], running: Timer | null, rhythm: DayRhythm, night: { start: Date; end: Date }, now: Date): TomorrowWake;
   /** Tomorrow's likely sleeps from a wake at `wakeAt`: slot 1, no naps, no skips, past days counted from `wakeAt`. Empty without a band at `wakeAt`. */
   export function tomorrowPlan(sleeps: Sleep[], birthDate: string | null, rhythm: DayRhythm, wakeAt: Date, now: Date, tuning?, nextTuning?): PlannedSleep[];
   /** Whether `wakeAt` is outside the morning-wake range for its day. */
@@ -72,7 +72,12 @@ TDD in `packages/core` and for `features/tomorrow/model.ts` (Vitest, Given / Whe
   - Learned wake: night from 19:05, at 22:00 → 06:45 next day, `usual`.
   - Not learned, Day starts 07:00 → 07:00, `dayStarts`.
   - After midnight (02:00) → 06:45 the same calendar day.
-  - Usual wake passed (07:10, still night) → 07:15, source null.
+  - Usual wake passed (07:10, still asleep) → 07:15, source null.
+  - Already awake: night sleep 19:05–06:05, no timer, at 06:30 (still night: up less than the age's threshold, not within `onTime`) → 06:05, `awake`.
+  - Awake but the wake was a night waking (sleep ended 03:10, at 03:30) → the usual wake, `usual`.
+  - Back asleep (a timer running since 06:40 after the 06:05 end) → not `awake`; the usual rule.
+  - Boundaries: a sleep end exactly at the range's start counts; one minute before it doesn't.
+  - Hand-over: once the day starts from that wake, today's `dayPlan` shows the same naps and bedtime the forecast showed from it (same wake, no skips, no naps yet), so the peek doesn't jump at the morning.
 - [ ] **3. `tomorrowPlan`**:
   - Usual wake, two usual naps → nap, nap, bedtime, in order, all `before`, none skipped.
   - Windows as wide as `dayPlan`'s for the same slot from the same wake (compare against `dayPlan` run at that wake on a fixture day).

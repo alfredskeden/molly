@@ -12,7 +12,9 @@ Method as in `CLAUDE.md`: core and model rules TDD in Vitest (Given / When / The
 - [ ] Learned wake → the usual wake after the night's start, source `usual`.
 - [ ] Not learned (fewer than 3 days, or under 3 months) → Day starts, source `dayStarts`.
 - [ ] At 02:00 the wake is the same calendar day's; at 22:00 the next day's.
-- [ ] Usual wake already passed while still night → the next quarter hour after now, no source.
+- [ ] Usual wake already passed while still asleep → the next quarter hour after now, no source.
+- [ ] Baby already up in the early morning (no timer, last sleep ended in the morning range, ring still night) → that real wake, source `awake`; a night waking before the range, or a sleep running again, doesn't count.
+- [ ] Once the day starts from that wake, today's plan has the same naps and bedtime the forecast showed.
 - [ ] Off-range is false inside the morning-wake range, true one minute outside either edge.
 
 ## Tomorrow's plan (`packages/core/src/tomorrow.test.ts`)
@@ -46,6 +48,7 @@ One test per scenario of issue #54 the web can show:
 - [ ] Opening shows nap 1, nap 2 and bedtime, "Assuming wake at 06:45 (usual)" and the estimate disclaimer.
 - [ ] With fewer than 3 days of wakes and Day starts 07:00: "Assuming wake at 07:00 (Day starts)".
 - [ ] A skip today doesn't remove a nap tomorrow.
+- [ ] Night sleep stopped at 06:05, clock 06:30 (still night): "Assuming wake at 06:05 (awake)", no stepping needed.
 - [ ] +15 three times: "Assuming wake at 07:30" and every window moved; late enough: nap 1 and bedtime only; the off-range line appears outside the range.
 - [ ] Closing and opening again: back to 06:45.
 - [ ] Tapping nap 2 opens its detail without bell, Start sleep, Skip or Why.

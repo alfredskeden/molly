@@ -35,7 +35,7 @@ flowchart TB
         A1["sleepContext<br/>last real wake, naps so far, skips"] --> C["planFrom<br/>chain: nap → nap → bedtime"]
     end
     subgraph tomorrow["Tomorrow (new)"]
-        W["tomorrowWake<br/>usual wake or Day starts"] --> S["± 15 min steps"]
+        W["tomorrowWake<br/>real wake if up, else usual / Day starts"] --> S["± 15 min steps"]
         S --> A2["made-up start<br/>wake = S, nap 1 next,<br/>no naps, no skips"]
         A2 --> C
     end
@@ -49,9 +49,12 @@ One chain, two starting points. That is why tomorrow's windows are as wide as to
 
 | Situation | Wake | Says |
 | --- | --- | --- |
+| Baby already up in the early morning (ring still night) | the real wake | `(awake)` |
 | Wake learned (3+ days) | usual wake | `(usual)` |
 | Not learned yet, or under 3 months | Day starts | `(Day starts)` |
-| Usual wake already passed, still night | next quarter hour | no brackets |
+| Usual wake passed, baby still asleep | next quarter hour | no brackets |
+
+First match wins. A night waking (say 03:10) is never taken as the wake. Starting from the real wake means the forecast is what today's plan will show once the day starts: no jump at the hand-over.
 
 Steppers move it 15 min at a time, with no limit. Outside the morning range the app would accept as a wake, a line says the forecast is likely off. Close and reopen: back to the default.
 

@@ -23,7 +23,8 @@
 - "Tomorrow" on pill and title always, also after midnight; date line disambiguates.
 - History counted from the assumed wake (see above).
 - No snap-back timer on the forecast; it closes through `showLive` and when the morning starts.
-- If the usual wake has already passed while it is still night, the assumed wake is the next quarter hour after now, with no source in brackets.
+- If the baby is already awake in the early morning (no sleep running, last sleep ended inside the coming morning's `wakeRange`) while the ring is still night, the assumed wake is that real wake, source `awake`. Asked for by the developer: peeking at the day in the morning should start from the actual wake, not need stepping to it. The ring stays night for up to the age's `awake` minutes after a wake that isn't within `onTime` of the usual wake (`plans/implan-on-time-wake/`), so this window is real.
+- If the usual wake has already passed while the baby is still asleep, the assumed wake is the next quarter hour after now, with no source in brackets.
 - Entry is a `Tomorrow ›` row in the window row's place on the live night (the window row is empty at night).
 - The detail's "yesterday" row on the forecast is today, labelled "Today".
 
