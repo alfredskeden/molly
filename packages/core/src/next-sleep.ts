@@ -174,7 +174,7 @@ function awakeContext(
   planTuning: DayPlanTuning,
 ): SleepContext | null {
   const long = sleeps
-    .filter((entry) => Date.parse(entry.end) - Date.parse(entry.start) >= tuning.catnapUnder * MINUTE_MS)
+    .filter((entry) => isLong(entry, tuning))
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
   const last = long.at(-1);
   const band = birthDate ? sleepGuide(birthDate, now) : null;
@@ -214,9 +214,16 @@ export function historyAt(
   tuning: NextSleepTuning = NEXT_SLEEP_TUNING,
   planTuning: DayPlanTuning = DAY_PLAN_TUNING,
 ): { pastDays: PastDay[]; usualNaps: number | null } {
-  const isLong = (entry: Sleep) => Date.parse(entry.end) - Date.parse(entry.start) >= tuning.catnapUnder * MINUTE_MS;
-  const pastDays = daysBefore(sleeps, withoutPlan(rhythm), at, tuning.historyDays).map((day) => ({ ...day, naps: day.naps.filter(isLong) }));
+  const pastDays = daysBefore(sleeps, withoutPlan(rhythm), at, tuning.historyDays).map((day) => ({
+    ...day,
+    naps: day.naps.filter((entry) => isLong(entry, tuning)),
+  }));
   return { pastDays, usualNaps: usualNapCount(pastDays, planTuning.napCountFrom) };
+}
+
+/** A sleep of `catnapUnder` or more: one that ends a wake window. */
+function isLong(entry: Sleep, tuning: NextSleepTuning): boolean {
+  return Date.parse(entry.end) - Date.parse(entry.start) >= tuning.catnapUnder * MINUTE_MS;
 }
 
 /**

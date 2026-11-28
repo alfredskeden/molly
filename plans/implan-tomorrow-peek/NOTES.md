@@ -35,6 +35,22 @@ Nothing to remove: the feature replaces no behaviour. Refactors folded into step
 
 Spotted, not in scope: `app/(main)/index.tsx` is ~1400 lines; the forecast goes in `features/tomorrow/` to avoid growing it further, but splitting the screen is its own ticket.
 
+## Built (2026-11-29)
+
+- `wakeRange(rhythm, day, days = 0)` is now exported from `day-window.ts` (was private); `tomorrowWake` takes the range of the day of the usual wake after the night's start, not of the live window's `end` (that end is pushed to at least now + 30 min).
+- `historyAt` filters past naps with the same `catnapUnder` rule `awakeContext` uses (one `isLong` helper).
+- The forecast's history includes the running night sleep (as ending now), so the day just ended has its bedtime.
+- The steppers drop the source in brackets once stepped ("Assuming wake at 07:30"); the title stays `Today` after stepping from a real wake.
+- New themed copy `likelyToday` (the detail's past-day row under a Tomorrow forecast): `Today`, `This round`, `This mission`, `This match`, `today`. "Tomorrow", "Forecast" and the wake line stay plain, as `windowTitle` and past centres do.
+- `useTomorrow(childId)` keys the offset to the child, so a switch closes the forecast without an effect.
+- Fixture timings (8 months, wake 06:45, naps 09:15–10:30 and 13:30–14:45, bed 19:00): forecast nap 08:55–09:35, nap 13:10–13:50, bedtime 18:40–19:20; morning-wake range 04:45–10:00 (Day starts 07:00).
+
+## Cleanup sweep (wrap-up)
+
+Nothing to remove: the feature replaces no behaviour. Applied: one `isLong` helper in `next-sleep.ts` instead of the same predicate twice.
+
+Spotted, not in scope: the dashboard's likely detail builds a whole `sleepContext` just for its `pastDays` (`app/(main)/index.tsx`); `historyAt` could serve it, but the running-sleep case counts history from the sleep's start, so it'd be a small behaviour change. `index.tsx` is still ~1450 lines.
+
 ## Open
 
 None.
