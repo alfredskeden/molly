@@ -87,7 +87,7 @@ TDD in `packages/core` and for `features/tomorrow/model.ts` (Vitest, Given / Whe
   - Past days counted from the wake: the day just ended is in the history (its nap length moves tomorrow's nap 2), at 22:00 and at 02:00 alike.
   - No birth date, under 6 weeks or 36 months+ at the wake → empty.
   - `wakeOffRange`: inside → false; one minute past the range's edge → true; both edges.
-- [ ] **4. Ring and detail helpers**: `ringGhosts` forecast option (all faint, clock labels); `likelyDetail` with `day: wakeAt` gives today's sleep as `yesterday`; the centre text.
+- [x] **4. Ring and detail helpers**: `ringGhosts` forecast option (all faint, clock labels); `likelyDetail` with `day: wakeAt` gives today's sleep as `yesterday`; the centre text.
 - [ ] **5. `features/tomorrow/model.ts`** (unit tests): offered only on a live night with a plan; the stepper offset moves the wake and the plan; offset reset on open; `title` (pill and header) is `Tomorrow` at 22:00 and at 02:00, `Today` when the wake source is `awake`, and stays `Today` after stepping from that wake; the detail's past-day row label is `Today` / `Yesterday` to match; `offRange` set past the range.
 - [ ] **6. Wire the dashboard** (Design → App). No TDD; `pnpm typecheck` and `pnpm lint` green, the existing dashboard specs green.
 - [ ] **7. Playwright** `e2e/tests/tomorrow.spec.ts`, one test per Gherkin scenario in issue #54 that the web can show (all but Android back), seeded with the issue's fixture days and `page.clock`. Check that no request other than GETs leaves while the forecast is open.

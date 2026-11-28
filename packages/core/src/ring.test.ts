@@ -316,7 +316,55 @@ describe("the plan's ghosts on the ring", () => {
   });
 });
 
+describe("the forecast's ghosts on the ring", () => {
+  const forecast = [likely('08:55', '09:35'), likely('13:10', '13:50'), likely('18:40', '19:20', false, 'bedtime')];
+
+  it('are all faint: none is the next sleep', () => {
+    // When
+    const ghosts = ringGhosts(day, forecast, at('06:00', 23), 0, { forecast: true });
+
+    // Then
+    expect(ghosts.map((ghost) => ghost.next)).toEqual([false, false, false]);
+  });
+
+  it('say the clock time each sleep opens, naps too', () => {
+    // When
+    const ghosts = ringGhosts(day, forecast, at('06:00', 23), 0, { forecast: true });
+
+    // Then
+    expect(ghosts.map((ghost) => ghost.labels.map((label) => label.text))).toEqual([['08:55'], ['13:10'], ['18:40']]);
+  });
+
+  it('leave today\'s ghosts as they were', () => {
+    // When
+    const ghosts = ringGhosts(day, forecast, at('06:00'), 0, {});
+
+    // Then
+    expect(ghosts.map((ghost) => [ghost.next, ghost.labels[0]?.text])).toEqual([
+      [true, 'in 2h 55m'],
+      [false, 'in 7h 10m'],
+      [false, '18:40'],
+    ]);
+  });
+});
+
 describe("the ring's centre", () => {
+  it("says Forecast with tomorrow's assumed wake and its naps and bedtime", () => {
+    // When
+    const text = centreText({ state: 'forecast', wake: at('06:45'), naps: 2, bedtime: at('18:40') });
+
+    // Then
+    expect(text).toEqual({ label: 'Forecast', tone: 'muted', big: '06:45', sub: '2 naps · bed 18:40' });
+  });
+
+  it('says one nap in the forecast as one', () => {
+    // When
+    const text = centreText({ state: 'forecast', wake: at('12:00'), naps: 1, bedtime: at('20:00') });
+
+    // Then
+    expect(text.sub).toBe('1 nap · bed 20:00');
+  });
+
   it('says how long the baby has been awake since the last sleep', () => {
     // When
     const text = centreText({ state: 'awake', since: at('09:01'), afterNap: true, now: at('11:40') });

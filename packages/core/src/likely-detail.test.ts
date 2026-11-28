@@ -122,6 +122,22 @@ describe('how the same sleep went on past days', () => {
     expect(detail?.yesterday).toEqual({ start: '13:05', length: '1h 5m' });
   });
 
+  it("gives the plan day's day before as yesterday, while when still counts from now", () => {
+    // Given
+    const days = [pastDay(24, [['09:00', '09:45'], ['13:40', '14:20']]), pastDay(23, [['09:00', '09:45'], ['13:05', '14:10']])];
+    const tomorrow = [likely('12:56', '13:26'), likely('15:20', '15:50')].map((sleep) => ({
+      ...sleep,
+      start: new Date(sleep.start.getTime() + 24 * 3600_000),
+      end: new Date(sleep.end.getTime() + 24 * 3600_000),
+    }));
+
+    // When
+    const detail = likelyDetail(tomorrow, 2, 0, days, at('22:00'), at('06:45', 25));
+
+    // Then
+    expect(detail).toMatchObject({ yesterday: { start: '13:40', length: '40m' }, when: 'in 17h 20m' });
+  });
+
   it('gives the median start and the median length over the past days as usual', () => {
     // Given
     const days = [
