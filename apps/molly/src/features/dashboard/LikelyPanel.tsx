@@ -37,9 +37,12 @@ export function LikelyPanel({
   onSkip,
   onStart,
   bell,
+  pastLabel = 'yesterday',
   onClose,
 }: {
   detail: LikelyDetail;
+  /** What the past-day row is: yesterday, or on tomorrow's forecast the day just ended (`today`). */
+  pastLabel?: 'today' | 'yesterday';
   /** `Estimate · not medical advice`, or the age-only one. */
   disclaimer: string;
   onWhy: (() => void) | null;
@@ -55,7 +58,8 @@ export function LikelyPanel({
   const plainTitle = likelyTitle(PLAIN, detail.slot);
   const past = (label: string, plain: string, sleep: PastSleep | null) =>
     sleep && { label, plain, value: sleep.length ? `${sleep.start} · ${lead(copy.likelyLengthLead, sleep.length)}` : sleep.start };
-  const history = [past(copy.likelyYesterday, PLAIN.likelyYesterday, detail.yesterday), past(copy.likelyUsually, PLAIN.likelyUsually, detail.usually)].filter(
+  const pastDay = pastLabel === 'today' ? ([copy.likelyToday, PLAIN.likelyToday] as const) : ([copy.likelyYesterday, PLAIN.likelyYesterday] as const);
+  const history = [past(pastDay[0], pastDay[1], detail.yesterday), past(copy.likelyUsually, PLAIN.likelyUsually, detail.usually)].filter(
     (row) => row !== null,
   );
   const start = clockText(detail.start);

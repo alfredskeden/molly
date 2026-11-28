@@ -120,6 +120,9 @@ import { useDelayed } from '@/features/dashboard/use-delayed';
 import { useUpdatingOnReturn } from '@/features/dashboard/use-updating';
 import { WhySheet } from '@/features/dashboard/WhySheet';
 import { WindowRow } from '@/features/dashboard/WindowRow';
+import { ForecastPanel } from '@/features/tomorrow/ForecastPanel';
+import { forecastDetail, tomorrowForecast } from '@/features/tomorrow/model';
+import { useTomorrow } from '@/features/tomorrow/use-tomorrow';
 import { likelyKey, likelySlotOf, ringLikely, ringMarks, ringSleeps, type RingKey } from '@/features/ring/model';
 import { Ring, type RingProps } from '@/features/ring/Ring';
 import { useOnLive, useUnsavedOnReturn } from '@/features/return/ReturnProvider';
@@ -275,6 +278,8 @@ export default function Dashboard() {
   const [askingWhy, setAskingWhy] = useState(false);
   // The likely sleep whose panel is open (a tapped ghost or the window row), in place of the tiles as the editor is.
   const [likely, setLikely] = useState<LikelySlot | null>(null);
+  // Tomorrow's forecast in place of the live night (plans/implan-tomorrow-peek): its wake's offset, null when closed.
+  const tomorrow = useTomorrow(childId);
   const selected = editing?.key ?? (likely !== null ? likelyKey(likely) : null);
   // A past window instead of the live one, as `<kind>-<start ms>`: the cap's pair, or one opened from Recent days.
   const [viewKey, setViewKey] = useState<string | null>(null);
@@ -321,15 +326,17 @@ export default function Dashboard() {
     setLikely(null);
     setPanel('tiles');
   }, []);
+  const closeTomorrow = tomorrow.close;
   const showLive = useCallback(() => {
     setViewKey(null);
     setWantAt(null);
+    closeTomorrow();
     closePanels();
-  }, [closePanels]);
+  }, [closePanels, closeTomorrow]);
 
-  // Android's back closes the editor or picker, then goes back to now, before it leaves the app.
+  // Android's back closes the editor or picker, then goes back to now (from a past window or tomorrow), before it leaves the app.
   // Only while the dashboard has focus: it stays mounted under Settings, and its handler runs before the stack's.
-  const back = editing !== null ? 'editor' : likely !== null ? 'likely' : panel !== 'tiles' ? 'panel' : viewKey !== null ? 'window' : null;
+  const back = editing !== null ? 'editor' : likely !== null ? 'likely' : panel !== 'tiles' ? 'panel' : viewKey !== null || tomorrow.offset !== null ? 'window' : null;
   useFocusEffect(
     useCallback(() => {
       if (!back || Platform.OS !== 'android') return;
@@ -550,6 +557,12 @@ export default function Dashboard() {
   const previous = windows[1] ?? null;
   const shownWindow = viewKey ? (windows[viewIndex] ?? null) : liveWindow;
   const live = !showingPrevious;
+  // Tomorrow, offered on the live night (`offer`, the Tomorrow › pill) and open in its place (`forecast`).
+  const forecastInput = { live, window: liveWindow || null, sleeps: loaded?.sleep ?? [], running: sleepRunning, rhythm, birthDate, now };
+  const offer = loaded ? tomorrowForecast(forecastInput, 0) : null;
+  const forecast = loaded && tomorrow.offset !== null ? tomorrowForecast(forecastInput, tomorrow.offset) : null;
+  // The morning started (or the child changed): the forecast closes by itself.
+  if (tomorrow.offset !== null && !forecast) tomorrow.close();
   const shownEntries = showingPrevious ? everything : loaded;
   /** The cap's other half of the pair, as the design's `pairK`: windows pair up counting back from the live one. */
   const pairOf = (index: number) => (index % 2 === 0 ? index + 1 : index - 1);
@@ -1077,7 +1090,9 @@ export default function Dashboard() {
   const prediction = next && birthDate ? { next, ageMonths: ageInMonths(birthDate, now) } : null;
   // The likely sleep's panel, while the plan still has it: it closes once that sleep starts, is skipped or the day ends.
   const detail =
-    likely !== null && liveDay && loaded
+    likely !== null && forecast
+      ? forecastDetail(forecast, likely, now)
+      : likely !== null && liveDay && loaded
       ? likelyDetail(plan, likely, napsSoFar, sleepContext(loaded.sleep, sleepRunning, birthDate, rhythm, now)?.pastDays ?? [], now)
       : null;
   if (likely !== null && !detail) setLikely(null);
@@ -1124,7 +1139,7 @@ export default function Dashboard() {
           contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top, paddingBottom: insets.bottom + 28 }}
           keyboardShouldPersistTaps="handled"
         >
-          {live ? (
+          {live && !forecast ? (
           <Header
             name={child?.first_name || copy.appName}
             dateLine={liveWindow ? `${titleOf(liveWindow)} · ${windowDate(liveWindow)}` : windowDate({ start: now })}
@@ -1146,6 +1161,17 @@ export default function Dashboard() {
             }}
             todoNew={todo.items ? newCount(todo.items, todo.seen) : 0}
           />
+          ) : forecast && liveWindow ? (
+            <Pager
+              title={forecast.title}
+              date={forecast.date}
+              night={false}
+              previous={{ live: true, title: titleOf(liveWindow), spoken: `Back to ${titleOf(liveWindow).toLowerCase()}` }}
+              next={null}
+              waiting={false}
+              onPrevious={showLive}
+              onNext={showLive}
+            />
           ) : pager && shownWindow ? (
             <Pager
               title={titleOf(shownWindow)}
@@ -1165,7 +1191,22 @@ export default function Dashboard() {
           <LoadingAnnouncement loading={skeleton} />
 
           <View className={`px-1.5 ${unreachable ? 'opacity-60' : ''}`} style={{ height: ringArea }}>
-            {shownWindow && shownEntries && centre ? (
+            {forecast && liveWindow ? (
+              <Ring
+                window={forecast.window}
+                live={false}
+                now={now}
+                sleeps={[]}
+                marks={[]}
+                ghosts={ringLikely(forecast.ghosts)}
+                centre={() => forecast.centre}
+                startLabel={null}
+                capLabel={`Back to ${titleOf(liveWindow).toLowerCase()}`}
+                onCap={showLive}
+                selected={selected}
+                onSelect={select}
+              />
+            ) : shownWindow && shownEntries && centre ? (
               <Ring
                 window={shownWindow}
                 live={live}
@@ -1204,6 +1245,21 @@ export default function Dashboard() {
             )}
             {editorProps ? (
               <Editor {...editorProps} />
+            ) : forecast ? (
+              detail ? (
+                <LikelyPanel
+                  detail={detail}
+                  disclaimer={forecast.disclaimer}
+                  onWhy={null}
+                  onSkip={null}
+                  onStart={null}
+                  bell={null}
+                  pastLabel={forecast.pastLabel}
+                  onClose={() => setLikely(null)}
+                />
+              ) : (
+                <ForecastPanel wakeLine={forecast.wakeLine} offRange={forecast.offRange} disclaimer={forecast.disclaimer} onStep={tomorrow.step} />
+              )
             ) : detail && prediction ? (
               <LikelyPanel
                 detail={detail}
@@ -1291,6 +1347,19 @@ export default function Dashboard() {
                       setLikely(nextSlot);
                     }}
                   />
+                )}
+                {offer && !row && (
+                  <View className="items-center">
+                    <InkButton
+                      label={offer.title}
+                      trailing="chevron_right"
+                      accessibilityLabel={`See ${offer.title.toLowerCase()}'s likely naps and bedtime`}
+                      onPress={() => {
+                        closePanels();
+                        tomorrow.open();
+                      }}
+                    />
+                  </View>
                 )}
                 <Tiles tiles={tiles} busy={busy} skeleton={skeleton} needs={needs} />
               </>
