@@ -42,8 +42,19 @@ export type LikelyDetail = {
 /** A past sleep's start clock and, for a nap, its length (`13:05`, `1h 5m`); bedtime has no length. */
 export type PastSleep = { start: string; length: string | null };
 
-/** The panel for the likely sleep in `slot`, or null once the plan no longer has it. */
-export function likelyDetail(plan: PlanSleep[], slot: LikelySlot, napsSoFar: number, pastDays: PastDay[], now: Date): LikelyDetail | null {
+/**
+ * The panel for the likely sleep in `slot`, or null once the plan no longer has it. `when` counts from
+ * `now`; `yesterday` is the past day before `day` (the plan's day: `now` for today's plan, the assumed
+ * wake for tomorrow's forecast, where it is the day just ended).
+ */
+export function likelyDetail(
+  plan: PlanSleep[],
+  slot: LikelySlot,
+  napsSoFar: number,
+  pastDays: PastDay[],
+  now: Date,
+  day: Date = now,
+): LikelyDetail | null {
   const slots = likelySlots(plan, napsSoFar);
   const index = slots.indexOf(slot);
   const sleep = plan[index];
@@ -55,7 +66,7 @@ export function likelyDetail(plan: PlanSleep[], slot: LikelySlot, napsSoFar: num
     next: slots.findIndex((candidate) => candidate !== null) === index,
     range: rangeText(sleep),
     when: whenText(sleep, now),
-    ...pastSleeps(pastDays, slot, now),
+    ...pastSleeps(pastDays, slot, day),
     later: plan.flatMap((later, at) => {
       const laterSlot = slots[at];
       return at > index && laterSlot != null ? [{ slot: laterSlot, range: rangeText(later) }] : [];
@@ -69,9 +80,9 @@ const MINUTE_MS = 60_000;
  * The sleep in `slot` on past days (newest first): yesterday's, if the most recent day had one, and the
  * median start and median length over the days that did. Starts are counted from the midnight before
  * the day's wake, so a bedtime after midnight is late, not early. Yesterday is the day that woke on the
- * calendar day before `now`.
+ * calendar day before `day`.
  */
-function pastSleeps(pastDays: PastDay[], slot: LikelySlot, now: Date): { yesterday: PastSleep | null; usually: PastSleep | null } {
+function pastSleeps(pastDays: PastDay[], slot: LikelySlot, day: Date): { yesterday: PastSleep | null; usually: PastSleep | null } {
   const sleepIn = (day: PastDay): Sleep | null => (slot === 'bedtime' ? day.bedtime : (day.naps[slot - 1] ?? null));
   const had = pastDays.flatMap((day) => {
     const sleep = sleepIn(day);
@@ -84,7 +95,7 @@ function pastSleeps(pastDays: PastDay[], slot: LikelySlot, now: Date): { yesterd
     start: clockText(new Date(2000, 0, 1, 0, Math.round(start))),
     length: slot === 'bedtime' ? null : durationText(Math.round(length) * MINUTE_MS),
   });
-  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).toDateString();
+  const yesterday = new Date(day.getFullYear(), day.getMonth(), day.getDate() - 1).toDateString();
   const latest = had.find((sleep) => sleep.day.wake.toDateString() === yesterday);
   return {
     yesterday: latest ? text(latest.start, latest.length) : null,

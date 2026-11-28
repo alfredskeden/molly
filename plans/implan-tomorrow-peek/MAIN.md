@@ -64,7 +64,7 @@ The dashboard is live or showing a past window (`viewKey`, `showingPrevious`, `l
 
 TDD in `packages/core` and for `features/tomorrow/model.ts` (Vitest, Given / When / Then, zero → one → many, then boundaries). Fixtures are made up (the issue's times: 8 months, usual wake 06:45, usual bedtime 19:00, two naps), never real logs.
 
-- [ ] **1. Refactor first, no behaviour change.**
+- [x] **1. Refactor first, no behaviour change.**
   - Extract `historyAt` from `awakeContext` and `planFrom` from `dayPlan` (Design). Whole core suite green, unchanged.
   - `likelyDetail` gains the optional `day`; existing tests unchanged.
   - Export what `wakeOffRange` needs from `day-window.ts`.

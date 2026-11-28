@@ -187,9 +187,7 @@ function awakeContext(
   const naps = long
     .filter((entry) => new Date(entry.start) > today.wake && new Date(entry.end) <= anchor)
     .map((entry) => minutesFrom(new Date(entry.start), new Date(entry.end)));
-  const isLong = (entry: Sleep) => long.includes(entry);
-  // Past days by the plain rule: only today consults the plan, so the plan never feeds on itself.
-  const pastDays = daysBefore(sleeps, withoutPlan(rhythm), now, tuning.historyDays).map((day) => ({ ...day, naps: day.naps.filter(isLong) }));
+  const { pastDays, usualNaps } = historyAt(sleeps, rhythm, now, tuning, planTuning);
   return {
     anchor,
     slot: naps.length + 1,
@@ -197,10 +195,28 @@ function awakeContext(
     pastDays,
     bedtime: minutesPast(now, 0, rhythm.bedtime),
     bedtimeKnown: rhythm.bedtimeLearned,
-    usualNaps: usualNapCount(pastDays, planTuning.napCountFrom),
+    usualNaps,
     naps,
     earlier: shortNapsEarlier(naps, pastDays, planTuning),
   };
+}
+
+/**
+ * What the plan learns from the days before `at`: the last `historyDays` logged days (`pastDays`)
+ * with only their sleeps of `catnapUnder` or more, and how many naps a day usually has. Days are
+ * split by the plain rule (`withoutPlan`): only today consults the plan, so the plan never feeds on
+ * itself. Today's plan counts from now; tomorrow's (`tomorrowPlan`) from its assumed wake.
+ */
+export function historyAt(
+  sleeps: Sleep[],
+  rhythm: DayRhythm,
+  at: Date,
+  tuning: NextSleepTuning = NEXT_SLEEP_TUNING,
+  planTuning: DayPlanTuning = DAY_PLAN_TUNING,
+): { pastDays: PastDay[]; usualNaps: number | null } {
+  const isLong = (entry: Sleep) => Date.parse(entry.end) - Date.parse(entry.start) >= tuning.catnapUnder * MINUTE_MS;
+  const pastDays = daysBefore(sleeps, withoutPlan(rhythm), at, tuning.historyDays).map((day) => ({ ...day, naps: day.naps.filter(isLong) }));
+  return { pastDays, usualNaps: usualNapCount(pastDays, planTuning.napCountFrom) };
 }
 
 /**

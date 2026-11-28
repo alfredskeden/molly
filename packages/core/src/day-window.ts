@@ -181,7 +181,7 @@ function undone(sleeps: Sleep[], index: number, rhythm: DayRhythm, now: Date): b
  * The clock range a day's morning wake may fall in: from `before` ahead of the earlier of the usual
  * wake and the setting's "Day starts", to `after` past the later one, so a wake near either counts.
  */
-function wakeRange(rhythm: DayRhythm, day: Date, days: number): Interval {
+export function wakeRange(rhythm: DayRhythm, day: Date, days = 0): Interval {
   const { before, after } = rhythm.band;
   const setting = minutesOf(rhythm.napWindow.start);
   const [earlier, later] = [Math.min(rhythm.wake, setting), Math.max(rhythm.wake, setting)];
