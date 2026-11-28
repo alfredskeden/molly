@@ -68,7 +68,7 @@ TDD in `packages/core` and for `features/tomorrow/model.ts` (Vitest, Given / Whe
   - Extract `historyAt` from `awakeContext` and `planFrom` from `dayPlan` (Design). Whole core suite green, unchanged.
   - `likelyDetail` gains the optional `day`; existing tests unchanged.
   - Export what `wakeOffRange` needs from `day-window.ts`.
-- [ ] **2. `tomorrowWake`** (RED one at a time):
+- [x] **2. `tomorrowWake`** (RED one at a time):
   - Learned wake: night from 19:05, at 22:00 → 06:45 next day, `usual`.
   - Not learned, Day starts 07:00 → 07:00, `dayStarts`.
   - After midnight (02:00) → 06:45 the same calendar day.
@@ -78,7 +78,7 @@ TDD in `packages/core` and for `features/tomorrow/model.ts` (Vitest, Given / Whe
   - Back asleep (a timer running since 06:40 after the 06:05 end) → not `awake`; the usual rule.
   - Boundaries: a sleep end exactly at the range's start counts; one minute before it doesn't.
   - Hand-over: once the day starts from that wake, today's `dayPlan` shows the same naps and bedtime the forecast showed from it (same wake, no skips, no naps yet), so the peek doesn't jump at the morning.
-- [ ] **3. `tomorrowPlan`**:
+- [x] **3. `tomorrowPlan`**:
   - Usual wake, two usual naps → nap, nap, bedtime, in order, all `before`, none skipped.
   - Windows as wide as `dayPlan`'s for the same slot from the same wake (compare against `dayPlan` run at that wake on a fixture day).
   - A later wake (07:30) moves every window by the chain, not just the first.
