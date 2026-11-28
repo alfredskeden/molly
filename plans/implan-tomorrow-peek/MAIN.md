@@ -92,7 +92,7 @@ TDD in `packages/core` and for `features/tomorrow/model.ts` (Vitest, Given / Whe
 - [x] **6. Wire the dashboard** (Design → App). No TDD; `pnpm typecheck` and `pnpm lint` green, the existing dashboard specs green.
 - [x] **7. Playwright** `e2e/tests/tomorrow.spec.ts`, one test per Gherkin scenario in issue #54 that the web can show (all but Android back), seeded with the issue's fixture days and `page.clock`. Check that no request other than GETs leaves while the forecast is open.
 - [x] **8. Docs**: `CLAUDE.md` "Next-sleep prediction" (one sentence: tomorrow's forecast during the night, `tomorrowPlan`, nothing stored); doc comments of `dayPlan`, `planFrom`, `historyAt`, `likelyDetail`, `ringGhosts`; `plans/README.md` row.
-- [ ] **9. Wrap-up.** `implan-cleanup` wrap-up sweep over the diff; `pnpm check` and `pnpm e2e` green; `pnpm replay:fixtures` unchanged (the refactor must not move a score); PR into `develop`; issue #54 rewritten in Gherkin with anything that changed. Android checks (back button, look on a phone) are on the emulator; the developer's own phone checks are theirs.
+- [x] **9. Wrap-up.** (Android emulator checks open: no emulator on this machine during the run.) `implan-cleanup` wrap-up sweep over the diff; `pnpm check` and `pnpm e2e` green; `pnpm replay:fixtures` unchanged (the refactor must not move a score); PR into `develop`; issue #54 rewritten in Gherkin with anything that changed. Android checks (back button, look on a phone) are on the emulator; the developer's own phone checks are theirs.
 
 ## Not in this plan
 

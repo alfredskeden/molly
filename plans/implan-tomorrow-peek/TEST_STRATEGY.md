@@ -68,4 +68,4 @@ One test per scenario of issue #54 the web can show:
 
 - [x] Docs updated: `CLAUDE.md` "Next-sleep prediction", doc comments of `dayPlan`, `planFrom`, `historyAt`, `likelyDetail`, `ringGhosts`, `plans/README.md`.
 - [x] Wrap-up cleanup sweep run over the diff; findings applied or reported.
-- [ ] `pnpm check` and `pnpm e2e` green (or a failure shown to fail the same on `develop`).
+- [x] `pnpm check` and `pnpm e2e` green (or a failure shown to fail the same on `develop`). 2026-11-29 00:16: 4 real-clock specs (`pending` ×2, `solid-food` ×2) fail after midnight on `develop` too; `instant-feeds:135` flaky, passes on rerun.
