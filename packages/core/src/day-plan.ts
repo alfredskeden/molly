@@ -11,6 +11,7 @@ import {
   NEXT_SLEEP_TUNING,
   predictSleep,
   sleepContext,
+  type SleepContext,
   stateAt,
   type NextSleep,
   type NextSleepTuning,
@@ -37,7 +38,8 @@ export type PlannedSleep = NextSleep & { skipped: boolean };
  * oldest first: it stays in the plan, marked and at the skipped window, and bedtime moves earlier by
  * its usual length. Short naps today move it earlier too, by `shortNapShare` of their shortfall; with
  * the skips, at most `earliestBy`. Bedtime is never skipped. A sleep of 15 min or more moves the wake and so ends them,
- * as does a running nap (its assumed wake is the anchor).
+ * as does a running nap (its assumed wake is the anchor). The chain itself is `planFrom`, from the
+ * context `sleepContext` builds from now; tomorrow's forecast runs it from an assumed wake (`tomorrowPlan`).
  */
 export function dayPlan(
   sleeps: Sleep[],
@@ -51,6 +53,26 @@ export function dayPlan(
 ): PlannedSleep[] {
   const context = sleepContext(sleeps, running, birthDate, rhythm, now, nextTuning, tuning);
   if (!context) return [];
+  const plan = planFrom(context, skips, now, tuning, nextTuning);
+  // Dropped as `nextSleep` drops its window, but the first sleep that isn't skipped decides.
+  const upcoming = plan.find((sleep) => !sleep.skipped)!;
+  return now.getTime() > upcoming.end.getTime() + nextTuning.dropAfter * MINUTE_MS ? [] : plan;
+}
+
+/**
+ * The chain of likely sleeps from a context's wake (`context.anchor`, in wake window
+ * `context.slot`) to bedtime, as `dayPlan` describes: each nap predicted from the one before,
+ * assumed mid-window at its usual length, skips (tapped after the anchor) applied oldest first.
+ * Today's plan starts it from the last real wake (`sleepContext`); tomorrow's from an assumed one
+ * (`tomorrowPlan`). Never empty: it always ends with bedtime.
+ */
+export function planFrom(
+  context: SleepContext,
+  skips: Skip[],
+  now: Date,
+  tuning: DayPlanTuning = DAY_PLAN_TUNING,
+  nextTuning: NextSleepTuning = NEXT_SLEEP_TUNING,
+): PlannedSleep[] {
   const active = skips.filter((skip) => skip.at > context.anchor).sort((a, b) => a.at.getTime() - b.at.getTime());
   const plan: PlannedSleep[] = [];
   // Short naps already moved bedtime (`context.earlier`); skips share what's left of the limit.
@@ -68,9 +90,7 @@ export function dayPlan(
     next = skip && after.kind === 'nap' ? napAfterSkipped(after, skip, tuning) : after;
   }
   plan.push(planned(earlierBedtime(next, earlier, context, nextTuning), now, false));
-  // Dropped as `nextSleep` drops its window, but the first sleep that isn't skipped decides.
-  const upcoming = plan.find((sleep) => !sleep.skipped)!;
-  return now.getTime() > upcoming.end.getTime() + nextTuning.dropAfter * MINUTE_MS ? [] : plan;
+  return plan;
 }
 
 /** The nap after a skipped one opens a while after the skipped window, as wide. */

@@ -162,8 +162,10 @@ const LABEL_OFFSET = 3;
 /**
  * The plan's likely sleeps still ahead, as dashed outlines on the track: skipped ones and windows that
  * have ended are left out. Naps are numbered after the `napsSoFar` logged since the morning wake.
+ * Tomorrow's forecast (`forecast`) has none filled as next and labels every sleep with its clock time:
+ * how soon a nap opens means little a night ahead.
  */
-export function ringGhosts(window: Window, plan: PlanSleep[], now: Date, napsSoFar = 0): RingGhost[] {
+export function ringGhosts(window: Window, plan: PlanSleep[], now: Date, napsSoFar = 0, { forecast = false }: { forecast?: boolean } = {}): RingGhost[] {
   const slots = likelySlots(plan, napsSoFar);
   return plan
     .flatMap((sleep, index) => {
@@ -172,7 +174,8 @@ export function ringGhosts(window: Window, plan: PlanSleep[], now: Date, napsSoF
     })
     .map(({ sleep, slot }, index) => {
       const [from, to] = [ringAngle(window, sleep.start), ringAngle(window, sleep.end)];
-      return { from, to, start: sleep.start, end: sleep.end, next: index === 0, slot, labels: [{ angle: from - LABEL_OFFSET, text: soonText(sleep, now) }] };
+      const text = forecast ? clockText(sleep.start) : soonText(sleep, now);
+      return { from, to, start: sleep.start, end: sleep.end, next: !forecast && index === 0, slot, labels: [{ angle: from - LABEL_OFFSET, text }] };
     });
 }
 
@@ -186,14 +189,16 @@ export type CentreState =
   | { state: 'awake'; since: Date | null; afterNap: boolean; now: Date }
   | { state: 'sleeping'; since: Date; nap: boolean; now: Date }
   | { state: 'feeding'; since: Date; now: Date }
-  | { state: 'past'; kind: 'day' | 'night'; sleptMs: number; naps: number; feeds: number; diapers: number };
+  | { state: 'past'; kind: 'day' | 'night'; sleptMs: number; naps: number; feeds: number; diapers: number }
+  | { state: 'forecast'; wake: Date; naps: number; bedtime: Date | null };
 
 /** The three lines in the ring's middle; `tone` colours the first. */
 export type CentreText = { label: string; tone: 'muted' | 'sleep' | 'feed'; big: string; sub: string };
 
 /**
  * `Awake 2h 39m since the nap` on the live window; `Sleeping` / `Feeding` with a live timer while one runs;
- * `Slept 3h 14m` with the naps and feeds of a past day, or the feeds and diapers of a past night.
+ * `Slept 3h 14m` with the naps and feeds of a past day, or the feeds and diapers of a past night;
+ * `Forecast 06:45 2 naps · bed 18:40` on tomorrow's forecast.
  */
 export function centreText(input: CentreState): CentreText {
   switch (input.state) {
@@ -221,6 +226,10 @@ export function centreText(input: CentreState): CentreText {
           ? [counted(input.naps, 'nap'), counted(input.feeds, 'feed')]
           : [counted(input.feeds, 'feed'), counted(input.diapers, 'diaper')];
       return { label: 'Slept', tone: 'muted', big: durationText(input.sleptMs), sub: counts.join(' · ') };
+    }
+    case 'forecast': {
+      const parts = [counted(input.naps, 'nap'), ...(input.bedtime ? [`bed ${clockText(input.bedtime)}`] : [])];
+      return { label: 'Forecast', tone: 'muted', big: clockText(input.wake), sub: parts.join(' · ') };
     }
   }
 }

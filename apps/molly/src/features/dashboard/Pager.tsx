@@ -6,10 +6,13 @@ import { FIXED_SCALE, IconButton, InkButton, Text } from '@/components/ui';
 import { Glyph } from '@/theme/Glyph';
 
 type Step = RingPager<{ kind: 'day' | 'night'; start: Date }>;
+/** Back to the live window as an ink pill naming it (`‹ Tonight`): tomorrow's forecast. */
+type LiveStep = { live: true; title: string; spoken: string };
 
 /**
  * A past ring's header (design `Molly Ring v5`): `‹` to the window before, the shown window's title over its
  * date, and `›` to the one after, or on the newest past ring an ink pill naming the live one (`Today ›`).
+ * Tomorrow's forecast has the pill on the left (`‹ Tonight`) and nothing after it.
  */
 export function Pager({
   title,
@@ -24,8 +27,8 @@ export function Pager({
   title: string;
   date: string;
   night: boolean;
-  previous: Step['previous'];
-  next: Step['next'];
+  previous: Step['previous'] | LiveStep;
+  next: Step['next'] | null;
   /** The window before is being fetched, and has taken long enough to show it. */
   waiting: boolean;
   onPrevious: () => void;
@@ -42,7 +45,11 @@ export function Pager({
     <View className="min-h-[62px] flex-row items-center gap-2 px-4 pt-1.5">
       <View className="items-start" style={{ minWidth: side }}>
         <View onLayout={measure('left')}>
-          <IconButton icon="chevron_left" size={28} label={previous.spoken} disabled={!previous.enabled} pending={waiting} onPress={onPrevious} />
+          {'live' in previous ? (
+            <InkButton label={previous.title} icon={{ name: 'chevron_left' }} accessibilityLabel={previous.spoken} onPress={onPrevious} />
+          ) : (
+            <IconButton icon="chevron_left" size={28} label={previous.spoken} disabled={!previous.enabled} pending={waiting} onPress={onPrevious} />
+          )}
         </View>
       </View>
       <View className="min-w-0 flex-1 items-center">
@@ -65,7 +72,7 @@ export function Pager({
       </View>
       <View className="items-end" style={{ minWidth: side }}>
         <View onLayout={measure('right')}>
-          {next.live ? (
+          {next === null ? null : next.live ? (
             <InkButton label={next.title} trailing="chevron_right" accessibilityLabel={next.spoken} onPress={onNext} />
           ) : (
             <IconButton icon="chevron_right" size={28} label={next.spoken} onPress={onNext} />

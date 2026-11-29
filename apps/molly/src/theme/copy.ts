@@ -47,6 +47,8 @@ export type Copy = {
   /** Before the panel's `12:56 – 13:26`. */
   likelyRangeLead: string | null;
   likelyYesterday: string;
+  /** The same row on tomorrow's forecast, for the day just ended (plans/implan-tomorrow-peek). */
+  likelyToday: string;
   likelyUsually: string;
   /** Before a past nap's length. */
   likelyLengthLead: string | null;
@@ -99,6 +101,7 @@ const classic: Copy = {
   likelyBedtime: 'Bedtime likely',
   likelyRangeLead: null,
   likelyYesterday: 'Yesterday',
+  likelyToday: 'Today',
   likelyUsually: 'Usually',
   likelyLengthLead: null,
   likelyLaterHeading: null,
@@ -145,6 +148,7 @@ const arcade: Copy = {
   likelyBedtime: 'Final save ahead',
   likelyRangeLead: null,
   likelyYesterday: 'Last round',
+  likelyToday: 'This round',
   likelyUsually: 'Usual run',
   likelyLengthLead: null,
   likelyLaterHeading: 'Next levels',
@@ -191,6 +195,7 @@ const space: Copy = {
   likelyBedtime: 'Night dock on approach',
   likelyRangeLead: 'window',
   likelyYesterday: 'Last mission',
+  likelyToday: 'This mission',
   likelyUsually: 'Usual orbit',
   likelyLengthLead: null,
   likelyLaterHeading: 'Upcoming burns',
@@ -237,6 +242,7 @@ const score: Copy = {
   likelyBedtime: 'Full time expected',
   likelyRangeLead: null,
   likelyYesterday: 'Last match',
+  likelyToday: 'This match',
   likelyUsually: 'Season usual',
   likelyLengthLead: null,
   likelyLaterHeading: 'Later fixtures',
@@ -283,6 +289,7 @@ const term: Copy = {
   likelyBedtime: '$ inspect bedtime',
   likelyRangeLead: 'eta',
   likelyYesterday: 'yesterday',
+  likelyToday: 'today',
   likelyUsually: 'median',
   likelyLengthLead: 'ran',
   likelyLaterHeading: '> queued for later',
@@ -329,6 +336,7 @@ const safari: Copy = {
   likelyBedtime: 'Den time coming up',
   likelyRangeLead: null,
   likelyYesterday: 'Yesterday',
+  likelyToday: 'Today',
   likelyUsually: 'Most days',
   likelyLengthLead: null,
   likelyLaterHeading: 'Further down the trail',
@@ -378,6 +386,7 @@ const ribbon: Copy = {
   likelyBedtime: 'Bedtime likely',
   likelyRangeLead: null,
   likelyYesterday: 'Yesterday',
+  likelyToday: 'Today',
   likelyUsually: 'Most days',
   likelyLengthLead: null,
   likelyLaterHeading: 'Later today',
@@ -427,6 +436,7 @@ const sim: Copy = {
   likelyBedtime: 'Bedtime likely',
   likelyRangeLead: null,
   likelyYesterday: 'Yesterday',
+  likelyToday: 'Today',
   likelyUsually: 'Usually',
   likelyLengthLead: null,
   likelyLaterHeading: 'Coming up',
