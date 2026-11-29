@@ -53,7 +53,10 @@ SDK at `$ANDROID_HOME` (`/opt/homebrew/share/android-commandlinetools`), AVD `mo
 - Found and fixed: the detail's footer said "Later times shift as you log" on the forecast (`LikelyPanel` `forecast` prop drops it; e2e asserts it).
 - Android back: detail → forecast → live night → leaves the app. A minute away with the forecast open: back on the live night.
 - Font scale 2.0: the wake line wraps to three lines, steppers fit; the header date is cut ("Sun 29 …") beside the wide `‹ Tonight` pill, as on past rings.
-- Not run: dark and patterned themes (term ignores system dark mode; switching theme in Settings not done), widgets and the notification while open.
+- Dark (Classic, Colours: Night) at font 1.0 and 2.0: dashed ghosts, `Forecast` centre, steppers, read-only detail (no "shift as you log") and the off-range line all read well. At 2.0 the header title shrinks and the date cuts ("Mo…") beside `‹ Tonight`; a nap's detail runs past the screen bottom but scrolls; changing the font size restarts the screen, which closes the forecast (screen state, as planned).
+- The off-range line started at 11:45 on the emulator, 10:45 in the e2e spec: `wakeRange` spans usual wake and the child's Day starts, which differed on that device. Expected.
+- Emulator time trick: shifting the device clock breaks the running timer (checked against the server); set the timezone instead (`cmd alarm set-timezone`) and seed in that zone.
+- Not run: widgets and the notification while open.
 - Seen, by design: at 08:52 with the night sleep still running, the header says "Tomorrow" for the day already under way (date line Sun 29 Nov) and the back pill "Tonight".
 
 ## Cleanup sweep (wrap-up)

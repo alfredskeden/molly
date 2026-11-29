@@ -61,7 +61,7 @@ One test per scenario of issue #54 the web can show:
 
 - [x] Android back: closes an open detail first, then returns to the live night, then leaves the app as before.
 - [x] A minute in another app with the forecast open: back on the live night.
-- [ ] The forecast ring reads as a forecast, not logged sleep, in light, dark and one patterned theme; the steppers fit at the largest font size.
+- [x] The forecast ring reads as a forecast, not logged sleep, in light (Terminal, patterned) and dark (Classic); the steppers fit at the largest font size.
 - [ ] Widgets and the lock-screen notification are unchanged while the forecast is open.
 
 ## Clean
