@@ -1255,6 +1255,7 @@ export default function Dashboard() {
                   onStart={null}
                   bell={null}
                   pastLabel={forecast.pastLabel}
+                  forecast
                   onClose={() => setLikely(null)}
                 />
               ) : (

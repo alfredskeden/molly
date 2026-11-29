@@ -294,6 +294,7 @@ test.describe('details and leaving', () => {
     await expect(nap2).toBeVisible();
     await expect(nap2).toContainText('Today13:30 · 1h 15m');
     await expect(nap2).toContainText('Usually');
+    await expect(nap2).not.toContainText('shift as you log');
     await expect(button(page, /^Remind me/)).toHaveCount(0);
     await expect(button(page, 'Start sleep')).toHaveCount(0);
     await expect(button(page, /^Skip /)).toHaveCount(0);

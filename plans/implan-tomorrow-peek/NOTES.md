@@ -45,6 +45,17 @@ Spotted, not in scope: `app/(main)/index.tsx` is ~1400 lines; the forecast goes 
 - `useTomorrow(childId)` keys the offset to the child, so a switch closes the forecast without an effect.
 - Fixture timings (8 months, wake 06:45, naps 09:15–10:30 and 13:30–14:45, bed 19:00): forecast nap 08:55–09:35, nap 13:10–13:50, bedtime 18:40–19:20; morning-wake range 04:45–10:00 (Day starts 07:00).
 
+## Emulator checks (emulator-5554, release APK, 2026-11-29)
+
+SDK at `$ANDROID_HOME` (`/opt/homebrew/share/android-commandlinetools`), AVD `molly`; test Baby Buddy via `adb reverse tcp:4778 tcp:4778`, seeded with the made-up 8-month fixture (night from 19:05, run at 08:52 with the sleep still running, so the wake was "09:00", no source).
+
+- Forecast ring, `‹ Tonight` pill, steppers and disclaimer render in the term theme; the detail is read-only with the `today` row.
+- Found and fixed: the detail's footer said "Later times shift as you log" on the forecast (`LikelyPanel` `forecast` prop drops it; e2e asserts it).
+- Android back: detail → forecast → live night → leaves the app. A minute away with the forecast open: back on the live night.
+- Font scale 2.0: the wake line wraps to three lines, steppers fit; the header date is cut ("Sun 29 …") beside the wide `‹ Tonight` pill, as on past rings.
+- Not run: dark and patterned themes (term ignores system dark mode; switching theme in Settings not done), widgets and the notification while open.
+- Seen, by design: at 08:52 with the night sleep still running, the header says "Tomorrow" for the day already under way (date line Sun 29 Nov) and the back pill "Tonight".
+
 ## Cleanup sweep (wrap-up)
 
 Nothing to remove: the feature replaces no behaviour. Applied: one `isLong` helper in `next-sleep.ts` instead of the same predicate twice.
