@@ -250,10 +250,12 @@ function Row({
         onPress={onOpen}
         className="min-h-[60px] flex-1 justify-center py-2 active:opacity-70"
       >
-        <View className="flex-row flex-wrap items-center gap-x-2">
-          <Text className={`shrink text-base font-extrabold ${done ? 'text-muted line-through' : ''}`}>{item.text}</Text>
+        {/* The title's width comes from the row (flex-1), never from measuring the text: in a wrapping row
+            Android reused a stale measurement and cut the last words (#62). */}
+        <View className="flex-row items-start gap-2">
+          <Text className={`flex-1 text-base font-extrabold ${done ? 'text-muted line-through' : ''}`}>{item.text}</Text>
           {item.isNew && (
-            <View className="rounded-full bg-accent px-2 py-0.5">
+            <View className="mt-0.5 shrink-0 rounded-full bg-accent px-2 py-0.5">
               <Text className="text-[11px] font-extrabold text-on-accent">New</Text>
             </View>
           )}
