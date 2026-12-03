@@ -31,4 +31,21 @@ Nothing yet.
 
 ## Findings during the work
 
-(Record the before/after emulator results here.)
+### Before the fix (2026-12-03, emulator-5554, installed 1.4.1 release build)
+
+- Signed in to the test Baby Buddy, list with made-up items. Back to the dashboard and To-do again, four times: on the fourth opening "Tvätta överdraget" showed as **"Tvätta"** and "Åka och prova bilstolar" as **"Åka och prova"** (no ellipsis, row one line high). Other rows full. Reproduced on the first try.
+
+### After the fix (2026-12-03, emulator-5554, fresh `pnpm android:release` of the branch)
+
+- The before-check's items were wiped by `pnpm e2e` (`resetTodo`), so the list was rebuilt in the app with made-up ASCII titles (`adb input text` can't type å/ä/ö): `Try out car seats`, `Wash the seat cover`, `Go and try strollers`, `Pick up parcel at the post office`, and a long one (`Try out car seats at the store before the weekend and compare prices`).
+- Edit `Try out car seats` → `Try out car seats at the store`: row shows it in full.
+- Back to the dashboard and To-do again, six times at font scale 1.0 and four at 1.3: every row in full each time (screenshots checked, not only accessibility labels, which carry the full text even when the row is cut).
+- The long title wraps onto two lines (three at 1.3).
+- New badge: made with Mark unread on the long and on a short item (the other parent's token isn't readable from the session, and the badge shows from the same `isNew` either way). It sits at the right of the title's first line, aligned with it, at 1.0 and 1.3; the title wraps beside it, not under it.
+- Ticking the long item: struck through, still in full.
+- `pnpm check` green. `pnpm e2e`: 278 passed, 1 failed (`instant-feeds.spec.ts:135` "a finished bottle saves the amount on its row"), which passes on its own (8/8 in that file): flaky in the full run, unrelated to this change. New Playwright tests in `todo.spec.ts` green (26/26).
+- Not needed: the "If the fix isn't enough" fallbacks (`key={item.text}`, font-loading check).
+
+### Cleanup sweep (wrap-up)
+
+No cleanup found. The wrapping row was only in `Row`; `ThemeSheet.tsx:74` and `development/parts.tsx:69` keep their wrapping rows (short fixed text, no `shrink`), as decided in planning.

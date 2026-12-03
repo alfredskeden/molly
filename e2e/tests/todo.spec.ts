@@ -167,6 +167,41 @@ test('an item added on this phone is never New, until it is marked unread', asyn
   await expect(page.getByText('1 new', { exact: true })).toBeVisible();
 });
 
+const LONG = 'Try out car seats at the store before the weekend and compare prices with the one we have';
+
+test('a title wider than the row is shown in full, wrapping onto more lines', async ({ page }) => {
+  // Given
+  await seed('Wipes', ['molly-todo', 'To-do: Buy']);
+  await seed(LONG, ['molly-todo', 'To-do: Buy']);
+
+  // When
+  await openList(page, Number.MAX_SAFE_INTEGER);
+
+  // Then
+  const long = card(page, 'Buy').getByText(LONG, { exact: true });
+  const short = card(page, 'Buy').getByText('Wipes', { exact: true });
+  await expect(long).toBeVisible();
+  const [longBox, shortBox] = [await long.boundingBox(), await short.boundingBox()];
+  expect(longBox!.height).toBeGreaterThan(shortBox!.height * 1.5);
+});
+
+test("the other parent's long title shows in full with the New badge at its right", async ({ page }) => {
+  // Given
+  await seed(LONG, ['molly-todo', 'To-do: Buy']);
+
+  // When
+  await openList(page);
+
+  // Then
+  const title = card(page, 'Buy').getByText(LONG, { exact: true });
+  const badge = card(page, 'Buy').getByText('New', { exact: true });
+  await expect(title).toBeVisible();
+  await expect(badge).toBeVisible();
+  const [titleBox, badgeBox] = [await title.boundingBox(), await badge.boundingBox()];
+  expect(badgeBox!.x).toBeGreaterThan(titleBox!.x + titleBox!.width);
+  expect(badgeBox!.y).toBeLessThan(titleBox!.y + titleBox!.height / 2);
+});
+
 test('tapping an item opens it read-only, closing sends nothing, and Edit opens the edit sheet', async ({ page }) => {
   // Given
   await seed('Checkup', ['molly-todo', 'To-do: Appointments', 'molly-todo-due'], day(1, 14, 30));

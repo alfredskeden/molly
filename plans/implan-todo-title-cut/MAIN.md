@@ -24,12 +24,12 @@ The title's width must come from the row, never from measuring the text. The row
 
 ## Steps
 
-1. [ ] **Reproduce before the fix** on the emulator (`emulator-5554`, see `TEST_STRATEGY.md` for setup), on a debug or release build of the current `develop`: the issue's steps 1–3 with made-up items. Note in `NOTES.md` which rows were cut. If it won't reproduce after a few tries, note that and go on; the fix is decided by the cause above, and the after-checks still have to pass.
-2. [ ] **Fix the row layout** in `Row` (`todo.tsx`): replace the `flex-row flex-wrap` title line with `flex-row items-start gap-2`; the title `Text` gets `flex-1` instead of `shrink` (keep `text-base font-extrabold` and the done styles); the "New" badge `View` gets `shrink-0` and stays after the title. Nudge the badge's vertical position (e.g. a small top margin) so it lines up with the first line of text; check it at font scale 1.0 and 1.3. The accessibility labels don't change.
-3. [ ] **Playwright web check** in `e2e/tests/todo.spec.ts`: an item with a title wider than the row (made-up, e.g. `Try out car seats at the store before the weekend and compare prices`) is shown in full (`getByText` with the exact text is visible) and its title box is taller than one line. An item from the other parent with a long title shows both the full title and the New badge.
-4. [ ] **After the fix on the emulator**: repeat the issue's steps 1–3, and the checks in `TEST_STRATEGY.md`. If any row is still cut, stop and record what you saw in `NOTES.md` before trying anything else (see "If the fix isn't enough" below).
-5. [ ] **`pnpm check`** green; `pnpm e2e` green (or only failures that fail the same on `develop`, noted in `NOTES.md`).
-6. [ ] **Wrap-up**: run the `implan-cleanup` sweep on the diff; `plans/README.md` row marked Done; rewrite issue #62 in Gherkin with what was found and fixed.
+1. [x] **Reproduce before the fix** on the emulator (`emulator-5554`, see `TEST_STRATEGY.md` for setup), on a debug or release build of the current `develop`: the issue's steps 1–3 with made-up items. Note in `NOTES.md` which rows were cut. If it won't reproduce after a few tries, note that and go on; the fix is decided by the cause above, and the after-checks still have to pass.
+2. [x] **Fix the row layout** in `Row` (`todo.tsx`): replace the `flex-row flex-wrap` title line with `flex-row items-start gap-2`; the title `Text` gets `flex-1` instead of `shrink` (keep `text-base font-extrabold` and the done styles); the "New" badge `View` gets `shrink-0` and stays after the title. Nudge the badge's vertical position (e.g. a small top margin) so it lines up with the first line of text; check it at font scale 1.0 and 1.3. The accessibility labels don't change.
+3. [x] **Playwright web check** in `e2e/tests/todo.spec.ts`: an item with a title wider than the row (made-up, e.g. `Try out car seats at the store before the weekend and compare prices`) is shown in full (`getByText` with the exact text is visible) and its title box is taller than one line. An item from the other parent with a long title shows both the full title and the New badge.
+4. [x] **After the fix on the emulator**: repeat the issue's steps 1–3, and the checks in `TEST_STRATEGY.md`. If any row is still cut, stop and record what you saw in `NOTES.md` before trying anything else (see "If the fix isn't enough" below).
+5. [x] **`pnpm check`** green; `pnpm e2e` green (or only failures that fail the same on `develop`, noted in `NOTES.md`).
+6. [x] **Wrap-up**: run the `implan-cleanup` sweep on the diff; `plans/README.md` row marked Done; rewrite issue #62 in Gherkin with what was found and fixed.
 
 ## If the fix isn't enough
 
