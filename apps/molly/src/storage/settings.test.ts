@@ -284,6 +284,8 @@ describe('the preferences of each child', () => {
       vitaminDReminder: true,
       sex: 'girl',
       solids: true,
+      suggestWake: true,
+      keepBedtime: '18:45',
     };
     const otto = {
       shown: false,
@@ -293,6 +295,8 @@ describe('the preferences of each child', () => {
       vitaminDReminder: false,
       sex: null,
       solids: false,
+      suggestWake: false,
+      keepBedtime: null,
     };
     const stored = JSON.stringify({ childId: 3, children: { 3: ella, 4: otto } });
 
@@ -315,6 +319,8 @@ describe('the preferences of each child', () => {
           vitaminDReminder: 1,
           sex: 'other',
           solids: 'yes',
+          suggestWake: 'on',
+          keepBedtime: '7pm',
         },
         4: { hue: 3, shown: false },
       },

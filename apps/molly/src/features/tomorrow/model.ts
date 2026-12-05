@@ -22,6 +22,7 @@ import {
   type PlannedSleep,
   type RingGhost,
   type TomorrowWake,
+  planBedtime,
 } from '@molly/core';
 
 import { disclaimer } from '@/features/dashboard/prediction-text';
@@ -83,7 +84,7 @@ export function tomorrowForecast(input: ForecastInput, offset: number): Forecast
   const source = offset === 0 ? assumed.source : null;
   const day: DayWindow = { kind: 'day', start: wake, end: plan.at(-1)!.end, wake, clock: false };
   const naps = plan.filter((sleep) => sleep.kind === 'nap').length;
-  const bedtime = plan.find((sleep) => sleep.kind === 'bedtime') ?? null;
+  const bedtime = planBedtime(plan);
   const awake = assumed.source === 'awake';
   return {
     wake,

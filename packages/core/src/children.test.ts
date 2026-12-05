@@ -129,7 +129,7 @@ describe('the age label', () => {
 });
 
 describe('the default preferences of a child', () => {
-  it('shows the child with the default nap window, bottle, no reminder, no sex and no solid food', () => {
+  it('shows the child with the default nap window, bottle, no reminder, no sex, no solid food and no wake suggestion', () => {
     // When
     const prefs = defaultChildPrefs(0);
 
@@ -142,6 +142,8 @@ describe('the default preferences of a child', () => {
       vitaminDReminder: false,
       sex: null,
       solids: false,
+      suggestWake: false,
+      keepBedtime: null,
     });
   });
 
@@ -207,6 +209,25 @@ describe("a child's preferences", () => {
 
     // Then
     expect(prefs.solids).toBe(true);
+  });
+
+  it('read a stored entry from before the wake suggestion as off, keeping the usual bedtime', () => {
+    // Given
+    const stored = { solids: true, napWindow: { start: '08:00', end: '18:00' } };
+
+    // When
+    const prefs = childPrefs([ella], { [ella.id]: stored }, ella.id);
+
+    // Then
+    expect(prefs).toMatchObject({ suggestWake: false, keepBedtime: null });
+  });
+
+  it('keep the wake suggestion and a fixed bedtime when stored', () => {
+    // When
+    const prefs = childPrefs([ella], { [ella.id]: { suggestWake: true, keepBedtime: '18:45' } }, ella.id);
+
+    // Then
+    expect(prefs).toMatchObject({ suggestWake: true, keepBedtime: '18:45' });
   });
 
   it('are the first defaults for a child not in the list', () => {

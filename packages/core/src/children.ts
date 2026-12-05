@@ -22,6 +22,10 @@ export type ChildPrefs = {
   sex: Sex | null;
   /** Feed offers Solids (a meal with its food in the notes). */
   solids: boolean;
+  /** While a nap runs, the dashboard suggests a wake time at a sleep cycle's end (`wakeBy`). */
+  suggestWake: boolean;
+  /** The bedtime that suggestion keeps (`HH:MM`), or null for the usual bedtime. */
+  keepBedtime: string | null;
 };
 
 /** Stored per child id; a field missing (or unreadable when stored) falls back to the child's default. */
@@ -39,6 +43,8 @@ export function defaultChildPrefs(index: number): ChildPrefs {
     vitaminDReminder: false,
     sex: null,
     solids: false,
+    suggestWake: false,
+    keepBedtime: null,
   };
 }
 
