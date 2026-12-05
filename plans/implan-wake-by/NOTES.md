@@ -24,7 +24,27 @@
 
 ## Sources
 
-(Step 1 fills this in.)
+Researched 2026-12-05. Cycle lengths are almost all measured at **night** (EEG/PSG or actigraphy); no study found measured cycle length within daytime naps, so naps are assumed to cycle like night sleep at the same age.
+
+| Source | What it says | Age |
+| --- | --- | --- |
+| Stern et al., "Sleep cycle characteristics in infants", *Pediatrics* 1969;43(1):65 ([AAP](https://publications.aap.org/pediatrics/article-abstract/43/1/65/44911/SLEEP-CYCLE-CHARACTERISTICS-IN-INFANTS)) | Quiet–active sleep cycle 47 min at term, 49 min at 3 months, 50 min at 8 months (PSG, night) | 0–8 mo |
+| Jenni, Borbély, Achermann, *Am J Physiol Regul Integr Comp Physiol* 2004;286:R528 (doi:10.1152/ajpregu.00503.2003), as cited by Lopp 2017 | NREM/REM cycle about 55 min in infants; 57.5 ± 2.4 min at 9 months (EEG, night) | 2–9 mo |
+| "Charting infant sleep cycle development using actigraphy", *Sleep* 2026 (doi:10.1093/sleep/zsag161, [PMC13658273](https://pmc.ncbi.nlm.nih.gov/articles/PMC13658273)) | Activity cycles ~60 min at 3 months, lengthening ~10 min from 3 to 12 months; 50–70 min oscillations at 6 and 12 months in 75–78 % of infants (152 infants; actigraphy, not sleep stages) | 3–12 mo |
+| American Thoracic Society, "A night at a glance" ([thoracic.org](https://www.thoracic.org/professionals/clinical-resources/sleep/sleep-fragments/a-night-at-a-glance.php)) | Infant cycles 40–50 min, about 60 min by 18–24 months, 90 min by 5 years | 0–5 y |
+| Lopp et al., "Developmental Changes in Ultradian Sleep Cycles across Early Childhood", *J Biol Rhythms* 2017;32(1):64 ([PMC5584621](https://pmc.ncbi.nlm.nih.gov/articles/PMC5584621)) | 71 ± 2.5 min at 2.8 y, 79 ± 3.5 min at 5.9 y (EEG, night, N = 8, preliminary) | 2.5–6 y |
+| Tassi & Muzet, "Sleep inertia", *Sleep Med Rev* 2000;4(4):341 ([PubMed 12531174](https://pubmed.ncbi.nlm.nih.gov/12531174/)) | Waking from slow-wave sleep gives more sleep inertia than from stage 1–2 or REM (adults) | adult |
+| Horne et al., "Effects of prematurity on arousal from sleep in the newborn infant", *Pediatr Res* 2000 ([PubMed 10759153](https://pubmed.ncbi.nlm.nih.gov/10759153/)) | In term infants the arousal threshold is significantly higher in quiet sleep than in active sleep (2–3 weeks and 2–3 months) | 0–3 mo |
+
+**Premise.** Indirect support only: deep (quiet / slow-wave) sleep is harder to wake from and gives more grogginess, and a cycle ends in lighter sleep. No study tests "waking a napping baby at a cycle end" directly. Enough for an opt-in "around" suggestion that says it's an estimate; not enough for stronger copy.
+
+### Fixed (`CYCLE_TUNING`)
+
+- **Age defaults** (minutes, from the age at the nap's start): 4–8 months **50** (Stern 49–50); 9–17 months **55** (Jenni 57.5 at 9 mo, ATS 40–50 → 60); 18–23 months **60** (ATS "about 60 by 18–24 months"); 24–35 months **65** (between ATS 60 and Lopp 71 at 2.8 y).
+- **Search range**: 30–75 min. Lower: shortest measured infant cycles (~40) with room for noisy logs; upper: Lopp's 71 at 2.8 y plus margin. Molly's choice inside the sources' spread.
+- **Minimum naps to learn**: 6 (Molly's choice: about two days of naps, so one odd nap doesn't set the cycle).
+- **Tie band**: 0.02 of the score (Molly's choice; score = mean distance to the nearest whole multiple as a share of the cycle, 0–0.5).
+- Naps counted: 15 min or more (`catnapUnder`), last 14 days (`historyAt`).
 
 ## Cleanup sweep (planning)
 
@@ -34,5 +54,4 @@
 
 ## Open
 
-- Cycle range, age defaults, minimum naps, tie band: step 1.
 - Later (not this plan): the lock-screen notification; the same idea for the morning wake in the Tomorrow forecast.
