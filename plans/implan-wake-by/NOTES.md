@@ -43,7 +43,7 @@ Researched 2026-12-05. Cycle lengths are almost all measured at **night** (EEG/P
 - **Age defaults** (minutes, from the age at the nap's start): 4–8 months **50** (Stern 49–50); 9–17 months **55** (Jenni 57.5 at 9 mo, ATS 40–50 → 60); 18–23 months **60** (ATS "about 60 by 18–24 months"); 24–35 months **65** (between ATS 60 and Lopp 71 at 2.8 y).
 - **Search range**: 30–75 min. Lower: shortest measured infant cycles (~40) with room for noisy logs; upper: Lopp's 71 at 2.8 y plus margin. Molly's choice inside the sources' spread.
 - **Minimum naps to learn**: 6 (Molly's choice: about two days of naps, so one odd nap doesn't set the cycle).
-- **Tie band**: 0.02 of the score (Molly's choice; score = mean distance to the nearest whole multiple as a share of the cycle, 0–0.5).
+- **Tie band**: 0.02 of the score (Molly's choice; score = mean distance to the nearest whole multiple as a share of the cycle, 0–0.5). Applied to whole multiples of the best-scoring length only (the longest within the band wins), not to every length: a band over all lengths picked 36 over 35 for ±2 min noise, since the normalised score slightly favours longer lengths.
 - Naps counted: 15 min or more (`catnapUnder`), last 14 days (`historyAt`).
 
 ## Cleanup sweep (planning)

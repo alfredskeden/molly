@@ -25,6 +25,7 @@ export * from './onboarding';
 export * from './replay';
 export * from './ring';
 export * from './shown-plan';
+export * from './sleep-cycle';
 export * from './sleep-guide';
 export * from './solids';
 export * from './stale';
