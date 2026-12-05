@@ -51,7 +51,14 @@ Researched 2026-12-05. Cycle lengths are almost all measured at **night** (EEG/P
 - **Search range**: 30–75 min. Lower: shortest measured infant cycles (~40) with room for noisy logs; upper: Lopp's 71 at 2.8 y plus margin. Molly's choice inside the sources' spread.
 - **Minimum naps to learn**: 6 (Molly's choice: about two days of naps, so one odd nap doesn't set the cycle).
 - **Tie band**: 0.02 of the score (Molly's choice; score = mean distance to the nearest whole multiple as a share of the cycle, 0–0.5). Applied to whole multiples of the best-scoring length only (the longest within the band wins), not to every length: a band over all lengths picked 36 over 35 for ±2 min noise, since the normalised score slightly favours longer lengths.
+- **No clear fit**: best score over 0.15 → the age default (Molly's choice; naps spread at random score about 0.25 for every length, a 35-min cycle with ±3 min noise about 0.06). Added in step 7: without it, naps with no cycle structure learned the range floor (30 min) for a 10-month-old.
 - Naps counted: 15 min or more (`catnapUnder`), last 14 days (`historyAt`).
+
+## Replay (step 7)
+
+- `pnpm replay:naps` now ends with the cycle `wakeBy` would use per planned day and its min / median / max over the learned days.
+- Made-up check (`day-fixtures` "10 months", seed 1, 28 days; its nap lengths have no cycle structure): before the fit threshold every day learned 30 min (the range floor); after, 24 of 27 days use the age default (55) and 3 learn 49–50. That's what the threshold is for, not a tuning target.
+- Real logs: not on this machine (never committed). Developer to run `pnpm replay:naps <sleeps.json> <birth>` and note here, without personal data, whether the learned cycle looks plausible.
 
 ## Cleanup sweep (planning)
 

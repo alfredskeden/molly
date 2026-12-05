@@ -50,6 +50,17 @@ describe('sleepCycle', () => {
     expect(cycle).toEqual({ minutes: 35, source: 'learned', naps: 8 });
   });
 
+  it('is the age default when no length fits the naps clearly', () => {
+    // Given
+    const pastDays = daysWith(92, 56, 97, 54, 65, 83, 69, 77, 41, 62);
+
+    // When
+    const cycle = sleepCycle(pastDays, born, at);
+
+    // Then
+    expect(cycle).toEqual({ minutes: 50, source: 'age', naps: 10 });
+  });
+
   it('takes the longer length when a length and its half fit the naps equally', () => {
     // Given
     const pastDays = daysWith(60, 120, 60, 120, 60, 120);
@@ -73,7 +84,7 @@ describe('sleepCycle', () => {
   });
 
   it.each([
-    ['short naps', [25, 24, 26, 25, 24, 26], 30],
+    ['short naps', [28, 27, 29, 28, 27, 29], 30],
     ['long naps', [150, 152, 148, 150, 151, 149], 75],
   ])('stays inside 30–75 minutes for %s', (_case, lengths, expected) => {
     // Given

@@ -6,6 +6,9 @@
  *   pnpm replay:naps <sleeps.json> <birth YYYY-MM-DD> [--nap-window 07:00-19:00] [--set spread=20,napLength=45,band3.awake=60] [--reflag]
  *   pnpm replay:naps <sleeps.json> <birth YYYY-MM-DD> --days [--truth <truth.json>]
  *
+ * The last part prints the sleep cycle `wakeBy` would use on each planned day (`sleepCycle`, from the
+ * 14 days before its morning wake) and its spread over the days.
+ *
  * `--reflag` sets each sleep's `nap` as Molly would have saved it at its end (`isNight`). `--days`
  * prints each day's morning wake and bedtime by the rule before #14 and by the child's rhythm, then
  * the days where they differ; `--truth` scores both against a JSON array of
@@ -22,7 +25,8 @@ import { DAY_TUNING, dayRhythm } from '../packages/core/src/day-rhythm';
 import { isNight } from '../packages/core/src/day-window';
 import { clockText } from '../packages/core/src/format';
 import { atClock, DEFAULT_NAP_WINDOW } from '../packages/core/src/nap';
-import { NEXT_SLEEP_TUNING, type NextSleepTuning } from '../packages/core/src/next-sleep';
+import { historyAt, NEXT_SLEEP_TUNING, type NextSleepTuning } from '../packages/core/src/next-sleep';
+import { sleepCycle } from '../packages/core/src/sleep-cycle';
 import { withPlan } from '../packages/core/src/shown-plan';
 import {
   knownAt,
@@ -139,6 +143,25 @@ for (const position of positions) {
 }
 console.log(planRow('later naps (2+)', plans.filter((entry) => entry.kind === 'nap' && entry.position > 1)));
 console.log(planRow('bedtime', plans.filter((entry) => entry.kind === 'bedtime')));
+
+// The sleep cycle the wake-by suggestion would use each planned day, learned from the days before its wake.
+const cycles = [...new Set(plans.map((entry) => entry.day.getTime()))].sort((a, b) => a - b).map((time) => {
+  const at = new Date(time);
+  const known = knownAt(sleeps, at);
+  const rhythm = dayRhythm(known, birthDate, napWindow, at, dayTuning);
+  return { at, cycle: sleepCycle(historyAt(known, rhythm, at, tuning, planTuning).pastDays, birthDate, at) };
+});
+console.log('');
+console.log('sleep cycle (wake-by)  day      minutes  source   naps');
+for (const { at, cycle } of cycles) {
+  console.log(`${at.toDateString().slice(4).padEnd(22)} ${String(cycle.minutes).padStart(7)}  ${cycle.source.padEnd(8)} ${String(cycle.naps).padStart(4)}`);
+}
+const learned = cycles.filter((entry) => entry.cycle.source === 'learned').map((entry) => entry.cycle.minutes);
+console.log(
+  learned.length
+    ? `learned on ${learned.length} of ${cycles.length} days: min ${Math.min(...learned)}, median ${quantile(learned, 0.5)}, max ${Math.max(...learned)}`
+    : `learned on 0 of ${cycles.length} days`,
+);
 
 /** `--days`: each day's wake and bedtime by both rules, where they differ, and scores against `--truth`. */
 function days() {
