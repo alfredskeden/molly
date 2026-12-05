@@ -146,6 +146,28 @@ export function sleepContext(
 ): SleepContext | null {
   if (!running) return awakeContext(sleeps, birthDate, rhythm, now, tuning, planTuning);
   // A running sleep is the current nap, assumed to end at its usual length (or now, once longer).
+  const nap = runningNap(sleeps, running, birthDate, rhythm, now, tuning, planTuning);
+  if (!nap) return null;
+  const usualEnd = minutesAfter(nap.start, usualNapLength(nap.before.pastDays, nap.before.slot, planTuning.napLength));
+  return napEndingAt(nap, usualEnd > now ? usualEnd : now, planTuning);
+}
+
+/**
+ * The running sleep as the current nap: its start and the awake context at that start (`before`).
+ * Null when there's no context then, or when it's the night (`isNight`: stopping it now would save a
+ * night sleep).
+ */
+export type RunningNap = { start: Date; before: SleepContext };
+
+export function runningNap(
+  sleeps: Sleep[],
+  running: Timer,
+  birthDate: string | null,
+  rhythm: DayRhythm,
+  now: Date,
+  tuning: NextSleepTuning = NEXT_SLEEP_TUNING,
+  planTuning: DayPlanTuning = DAY_PLAN_TUNING,
+): RunningNap | null {
   const start = new Date(running.start);
   const before = awakeContext(
     sleeps.filter((entry) => new Date(entry.start) < start),
@@ -156,12 +178,14 @@ export function sleepContext(
     planTuning,
   );
   if (!before) return null;
-  // Unless it is the night: stopping it now would save a night sleep.
   if (isNight({ start, end: now }, sleeps, rhythm, now)) return null;
-  const usualEnd = minutesAfter(start, usualNapLength(before.pastDays, before.slot, planTuning.napLength));
-  const anchor = usualEnd > now ? usualEnd : now;
-  const naps = [...before.naps, minutesFrom(start, anchor)];
-  return { ...before, anchor, slot: before.slot + 1, naps, earlier: shortNapsEarlier(naps, before.pastDays, planTuning) };
+  return { start, before };
+}
+
+/** The context after the running nap, as if it ended at `wakeAt`: its length counts among today's naps. */
+export function napEndingAt({ start, before }: RunningNap, wakeAt: Date, planTuning: DayPlanTuning = DAY_PLAN_TUNING): SleepContext {
+  const naps = [...before.naps, minutesFrom(start, wakeAt)];
+  return { ...before, anchor: wakeAt, slot: before.slot + 1, naps, earlier: shortNapsEarlier(naps, before.pastDays, planTuning) };
 }
 
 /** The context for a baby awake since the last sleep of 15 min or more. */
@@ -254,13 +278,15 @@ function pastNapLength(pastDays: PastDay[], slot: number): number | null {
  * it's near or the day already has its usual naps. Bedtime starts no later than `bedtimeWithin`
  * after the usual one (once it's known), and when the nap count ended the day no earlier than as
  * much before it: the count lags when the baby drops or adds a nap, and the evening after an early
- * last nap is longer than the logged ones.
+ * last nap is longer than the logged ones. `clampLate: false` drops the late bound, for asking how
+ * late bedtime would really be (`wakeBy`).
  */
 export function predictSleep(
   context: SleepContext,
   anchor: Date,
   slot: number,
   tuning: NextSleepTuning = NEXT_SLEEP_TUNING,
+  { clampLate = true }: { clampLate?: boolean } = {},
 ): Omit<NextSleep, 'state'> {
   const { band, pastDays, bedtime, bedtimeKnown, usualNaps } = context;
   const counted = usualNaps !== null && slot > usualNaps;
@@ -268,7 +294,7 @@ export function predictSleep(
   if (!counted && nap.start.getTime() < bedtime.getTime() - tuning.bedtimeWithin * MINUTE_MS) return nap;
   const predicted = candidate('bedtime', anchor, band, 'last', pastDays.map(bedtimeAwake), tuning);
   const earliest = counted ? minutesAfter(bedtime, -tuning.bedtimeWithin) : null;
-  const latest = bedtimeKnown ? minutesAfter(bedtime, tuning.bedtimeWithin) : null;
+  const latest = bedtimeKnown && clampLate ? minutesAfter(bedtime, tuning.bedtimeWithin) : null;
   return earlierBedtime(startBetween(predicted, earliest, latest), context.earlier, context, tuning);
 }
 

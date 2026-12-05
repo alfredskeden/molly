@@ -26,6 +26,7 @@ import {
   type NapReminder,
   type NapWindow,
   type Skip,
+  planBedtime,
 } from '@molly/core';
 
 import {
@@ -617,7 +618,7 @@ export function napReminderRing(reminder: NapReminder, data: NapReminderData): N
   const timer = running && { id: 0, child: 0, name: TIMER_NAMES.sleep, start: running.start, duration: '', user: 0 };
   const rhythm = withPlan(dayRhythm(sleeps, birthDate, napWindow, now), birthDate, skips);
   const plan = dayPlan(sleeps, timer, birthDate, rhythm, skips, now);
-  const bedtime = plan.at(-1)?.kind === 'bedtime' ? plan.at(-1) : undefined;
+  const bedtime = planBedtime(plan) ?? undefined;
   const window = dayWindow({ sleep: sleeps, feeding: [], change: [], medication: [] }, timer, rhythm, now, bedtime);
   const napsSoFar = sleeps.filter((sleep) => Date.parse(sleep.start) >= window.start.getTime()).length + (running ? 1 : 0);
   const ring = napReminderAt({ reminder, plan, napsSoFar, window, running, sleeps, allowed, now });

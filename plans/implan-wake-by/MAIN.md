@@ -67,7 +67,7 @@ Today `sleepContext` decides the running nap's end itself (`max(usual length, no
 TDD in `packages/core` and `features/wake-by/model.ts` (Vitest, Given / When / Then, zero → one → many, then boundaries and errors). Fixtures are made up (e.g. 8 months, usual bedtime 19:00, naps around 35/70/105 min), never real logs. Rules work for any child: nothing tuned to one baby.
 
 - [x] **1. Research the cycle numbers.** Find sourced figures for infant and toddler sleep-cycle length by age (peer-reviewed or paediatric bodies; note what is measured in naps vs night). Record each source (URL, what it says, age) in `NOTES.md` under "Sources", then fix in `NOTES.md`: search range, age defaults (per band if the sources support it), minimum naps to learn, tie band. If the sources don't support a cycle-end suggestion at all, stop and raise it with the developer before step 3.
-- [ ] **2. Refactor first, no behaviour change.**
+- [x] **2. Refactor first, no behaviour change.**
   - `planBedtime` in core; replace the three copies.
   - Split the running branch of `sleepContext` into the exported nap-end helper (Design). Whole core suite green, unchanged.
   - `predictSleep` / `planFrom` option to skip the late clamp; default unchanged.

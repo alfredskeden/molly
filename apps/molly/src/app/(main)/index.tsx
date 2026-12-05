@@ -47,6 +47,7 @@ import {
   type LikelySlot,
   type PlannedSleep,
   type Skip,
+  planBedtime,
 } from '@molly/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -176,12 +177,6 @@ function mergeEntries(older: EntriesByKind, newer: EntriesByKind): EntriesByKind
     medication: merge(older.medication, newer.medication),
   };
 }
-
-/** The plan's bedtime, when it reaches one. */
-const bedtimeOf = (plan: PlannedSleep[]) => {
-  const last = plan.at(-1);
-  return last?.kind === 'bedtime' ? last : null;
-};
 
 const TONES = { sleep: 'sleep', feeding: 'feed', change: 'diaper', medication: 'med' } as const;
 
@@ -458,7 +453,7 @@ export default function Dashboard() {
     haptic(HAPTICS.log);
     try {
       const saved = await client.createNote({ child: childId, ...note });
-      toast({ text: skipToast(bedtimeOf(planWith([...skips, skip]))), tone: 'sleep', undo: () => unskip(saved) });
+      toast({ text: skipToast(planBedtime(planWith([...skips, skip]))), tone: 'sleep', undo: () => unskip(saved) });
     } catch (error) {
       undo();
       await noteFailed(error);
@@ -528,7 +523,7 @@ export default function Dashboard() {
       ? dayPlan(loaded.sleep, sleepRunning, birthDate, rhythm, withSkips, now)
       : [];
   const plan = planWith(skips);
-  const bedtime = bedtimeOf(plan);
+  const bedtime = planBedtime(plan);
   // The baby's day or night, not the clock's: recomputed every render so a setting change moves it at once.
   const liveWindow = loaded && dayWindow(loaded, sleepRunning, rhythm, now, bedtime);
   // Life Sim's needs (null in every other theme): the sleep need drains to the window row's next sleep.

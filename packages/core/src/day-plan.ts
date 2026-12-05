@@ -64,7 +64,8 @@ export function dayPlan(
  * `context.slot`) to bedtime, as `dayPlan` describes: each nap predicted from the one before,
  * assumed mid-window at its usual length, skips (tapped after the anchor) applied oldest first.
  * Today's plan starts it from the last real wake (`sleepContext`); tomorrow's from an assumed one
- * (`tomorrowPlan`). Never empty: it always ends with bedtime.
+ * (`tomorrowPlan`). Never empty: it always ends with bedtime. `clampLate: false` leaves bedtime
+ * where the chain puts it, past the usual bedtime + `bedtimeWithin` too (`wakeBy`).
  */
 export function planFrom(
   context: SleepContext,
@@ -72,13 +73,14 @@ export function planFrom(
   now: Date,
   tuning: DayPlanTuning = DAY_PLAN_TUNING,
   nextTuning: NextSleepTuning = NEXT_SLEEP_TUNING,
+  options: { clampLate?: boolean } = {},
 ): PlannedSleep[] {
   const active = skips.filter((skip) => skip.at > context.anchor).sort((a, b) => a.at.getTime() - b.at.getTime());
   const plan: PlannedSleep[] = [];
   // Short naps already moved bedtime (`context.earlier`); skips share what's left of the limit.
   let earlier = 0;
   let slot = context.slot;
-  let next = predictSleep(context, context.anchor, slot, nextTuning);
+  let next = predictSleep(context, context.anchor, slot, nextTuning, options);
   while (next.kind === 'nap') {
     const skip = active.shift();
     const length = usualNapLength(context.pastDays, slot, tuning.napLength);
@@ -86,11 +88,17 @@ export function planFrom(
     if (skip) earlier = Math.min(tuning.earliestBy - context.earlier, earlier + length);
     const wake = minutesAfter(middleOf(next), length);
     slot += 1;
-    const after = predictSleep(context, wake, slot, nextTuning);
+    const after = predictSleep(context, wake, slot, nextTuning, options);
     next = skip && after.kind === 'nap' ? napAfterSkipped(after, skip, tuning) : after;
   }
   plan.push(planned(earlierBedtime(next, earlier, context, nextTuning), now, false));
   return plan;
+}
+
+/** The plan's bedtime: its last sleep when that is bedtime, else null (an empty plan). */
+export function planBedtime<T extends { kind: NextSleep['kind'] }>(plan: T[]): T | null {
+  const last = plan.at(-1);
+  return last?.kind === 'bedtime' ? last : null;
 }
 
 /** The nap after a skipped one opens a while after the skipped window, as wide. */
