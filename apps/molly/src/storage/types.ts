@@ -159,6 +159,8 @@ function parseChildPrefs(entry: Record<string, unknown>): Partial<ChildPrefs> {
   if (typeof entry.vitaminDReminder === 'boolean') prefs.vitaminDReminder = entry.vitaminDReminder;
   if (entry.sex === 'girl' || entry.sex === 'boy' || entry.sex === null) prefs.sex = entry.sex;
   if (typeof entry.solids === 'boolean') prefs.solids = entry.solids;
+  if (typeof entry.suggestWake === 'boolean') prefs.suggestWake = entry.suggestWake;
+  if (entry.keepBedtime === null || (typeof entry.keepBedtime === 'string' && isClock(entry.keepBedtime))) prefs.keepBedtime = entry.keepBedtime;
   return prefs;
 }
 

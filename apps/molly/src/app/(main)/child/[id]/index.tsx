@@ -48,6 +48,11 @@ const SEXES: { value: Sex | 'unset'; label: string }[] = [
   { value: 'boy', label: 'Boy' },
 ];
 
+const KEEP: { value: 'usual' | 'fixed'; label: string }[] = [
+  { value: 'usual', label: 'Usual' },
+  { value: 'fixed', label: 'Fixed time' },
+];
+
 const BOTTLES: { value: FeedingType; label: string }[] = [
   { value: 'breast milk', label: 'Breast milk' },
   { value: 'formula', label: 'Formula' },
@@ -110,6 +115,8 @@ function ChildForm({ child, prefs, all }: { child: Child; prefs: ChildPrefs; all
   // The last shown child stays shown: Molly always has someone on screen.
   const lastShown = prefs.shown && shownChildren(all, settings.children).length === 1;
   const amount = draft.bottle.amount ?? 0;
+  // The bedtime the wake suggestion keeps by default: the learned one, or Day ends until learned.
+  const usualBedtime = learned?.bedtime ?? draft.napWindow.end;
 
   async function save() {
     if (!dirty || saving) return;
@@ -250,8 +257,39 @@ function ChildForm({ child, prefs, all }: { child: Child; prefs: ChildPrefs; all
               subtitle="Adds Solids to Feed"
               value={draft.solids}
               onChange={(solids) => set({ solids })}
-              last={!hasNotifications}
             />
+            <ToggleRow
+              title="Suggest wake time"
+              subtitle="While a nap runs, the latest end of a sleep cycle that keeps bedtime. From 4 months."
+              value={draft.suggestWake}
+              onChange={(suggestWake) => set({ suggestWake })}
+              last={!hasNotifications && !draft.suggestWake}
+            />
+            {draft.suggestWake && (
+              <View className={`gap-3 pb-4 pt-1 ${hasNotifications ? 'border-b border-line' : ''}`}>
+                <Text className="text-base font-display">Bedtime to keep</Text>
+                <Segment
+                  small
+                  label="Bedtime to keep"
+                  options={KEEP.map((option) => (option.value === 'usual' ? { ...option, label: `Usual (${usualBedtime})` } : option))}
+                  value={draft.keepBedtime === null ? 'usual' : 'fixed'}
+                  onChange={(keep) => set({ keepBedtime: keep === 'usual' ? null : usualBedtime })}
+                />
+                {draft.keepBedtime !== null && (
+                  <StepperRow
+                    label="Bedtime"
+                    value={draft.keepBedtime}
+                    labelWidth={76}
+                    minusLabel="−15"
+                    plusLabel="+15"
+                    spokenMinus="Bedtime to keep 15 minutes earlier"
+                    spokenPlus="Bedtime to keep 15 minutes later"
+                    onMinus={() => set({ keepBedtime: shiftClock(draft.keepBedtime!, -15) })}
+                    onPlus={() => set({ keepBedtime: shiftClock(draft.keepBedtime!, 15) })}
+                  />
+                )}
+              </View>
+            )}
             {hasNotifications && (
               <ToggleRow
                 title="Vitamin D reminder"
