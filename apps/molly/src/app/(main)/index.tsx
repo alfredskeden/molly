@@ -48,6 +48,7 @@ import {
   type PlannedSleep,
   type Skip,
   planBedtime,
+  wakeBy,
 } from '@molly/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -121,6 +122,8 @@ import { useDelayed } from '@/features/dashboard/use-delayed';
 import { useUpdatingOnReturn } from '@/features/dashboard/use-updating';
 import { WhySheet } from '@/features/dashboard/WhySheet';
 import { WindowRow } from '@/features/dashboard/WindowRow';
+import { wakeByText } from '@/features/wake-by/model';
+import { WakeByLine } from '@/features/wake-by/WakeByLine';
 import { ForecastPanel } from '@/features/tomorrow/ForecastPanel';
 import { forecastDetail, tomorrowForecast } from '@/features/tomorrow/model';
 import { useTomorrow } from '@/features/tomorrow/use-tomorrow';
@@ -236,7 +239,7 @@ export default function Dashboard() {
   const client = useClient();
   const { childId, credentials } = useSignedInSession();
   const settings = useSettings().data ?? DEFAULT_SETTINGS;
-  const { napWindow, bottle, solids, sex } = useChildPrefs();
+  const { napWindow, bottle, solids, sex, suggestWake, keepBedtime } = useChildPrefs();
   const { shown } = useChildrenOnScreen();
   const child = useChildren().data?.find((candidate) => candidate.id === childId);
   const sleepTimer = useRunningTimer('sleep');
@@ -524,6 +527,12 @@ export default function Dashboard() {
       : [];
   const plan = planWith(skips);
   const bedtime = planBedtime(plan);
+  // While a nap runs, the latest cycle end that keeps bedtime, for a child with Suggest wake time on.
+  const wakeSuggestion = suggestWake && loaded && sleepRunning ? wakeBy(loaded.sleep, sleepRunning, birthDate, rhythm, skips, keepBedtime, now) : null;
+  const wakeText =
+    wakeSuggestion && birthDate && sleepRunning
+      ? wakeByText(wakeSuggestion, { months: ageInMonths(birthDate, new Date(sleepRunning.start)), fixed: keepBedtime !== null })
+      : null;
   // The baby's day or night, not the clock's: recomputed every render so a setting change moves it at once.
   const liveWindow = loaded && dayWindow(loaded, sleepRunning, rhythm, now, bedtime);
   // Life Sim's needs (null in every other theme): the sleep need drains to the window row's next sleep.
@@ -1333,6 +1342,7 @@ export default function Dashboard() {
             ) : (
               <>
                 {needs && <Moodlets needs={needs} />}
+                {wakeText && <WakeByLine text={wakeText} />}
                 {row && prediction && (
                   <WindowRow
                     row={row}
