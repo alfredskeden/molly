@@ -22,6 +22,13 @@
 - Cycle search range and age defaults: researched and sourced first (step 1), not picked from memory.
 - Compare against the bedtime start without the late clamp; scan every 5-min step (bedtime is not monotonic in the wake).
 
+## Decisions (implementation, 2026-12-05)
+
+- **Cycle ends are tried directly**, latest first (each planned with `napEndingAt` + unclamped `planFrom`), instead of first finding a 5-min-grid `limit` and then the last cycle end before it. Same answer when bedtime grows with the wake; correct also when it doesn't (an earlier wake that adds a nap: the test fixture's 13:45 → bedtime 19:15 misses, 16:05 → 18:40 fits). Fewer plans built too (one per cycle end instead of one per 5 min).
+- **Late**: bedtime if woken at the next 5-min mark, but never below one cycle (`max(next mark, start + cycle)`), so "Bedtime likely" matches the earliest wake the suggestion would ever give. `later` is never below 0.
+- **Skips**: passed through to `planFrom`; a skip tapped before the nap's wake doesn't apply (as in the shown plan while a nap runs).
+- Core API: `runningNap` (start + awake context, null at night) and `napEndingAt(nap, wakeAt)` in `next-sleep.ts`; `planBedtime` in `day-plan.ts`; `predictSleep`/`planFrom` take `{ clampLate }`.
+
 ## Sources
 
 Researched 2026-12-05. Cycle lengths are almost all measured at **night** (EEG/PSG or actigraphy); no study found measured cycle length within daytime naps, so naps are assumed to cycle like night sleep at the same age.

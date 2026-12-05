@@ -35,6 +35,7 @@ export * from './timer';
 export * from './totals';
 export * from './url';
 export * from './vitamin-d';
+export * from './wake-by';
 export * from './weight';
 export * from './who-weight';
 export * from './todo';
