@@ -76,7 +76,7 @@ TDD in `packages/core` and `features/wake-by/model.ts` (Vitest, Given / When / T
 - [ ] **5. Setting.** `ChildPrefs` fields with defaults (core test: old stored prefs without the fields read as off / usual). Child-screen rows; saved and dropped on sign-out like the others.
 - [ ] **6. Dashboard line.** `features/wake-by/model.ts` (TDD for the texts), `WakeByLine.tsx`, wiring in `index.tsx`. Playwright in `e2e/tests/` (new `wake-by.spec.ts`): off by default; on → line while a nap runs, none without a running sleep; tap shows the detail. Seed a running nap through the API as `running.spec.ts` does.
 - [ ] **7. Replay sanity check.** Add the learned cycle (and its spread over the days) to `pnpm replay:naps` output, run it on real logs locally, note the result in `NOTES.md` without any personal data. A sanity check only; don't tune constants to it.
-- [ ] **8. Docs.** `CLAUDE.md` Architecture: one bullet (where `wakeBy` and `sleepCycle` live, the unclamped bedtime, per-child opt-in). `plans/README.md` row. Update the GitHub issue with the final spec.
+- [ ] **8. Docs.** `CLAUDE.md` Architecture: one bullet (where `wakeBy` and `sleepCycle` live, the unclamped bedtime, per-child opt-in). `plans/README.md` row's status. Update issue #64 if anything changed from the spec written at planning.
 
 ## Assumptions
 

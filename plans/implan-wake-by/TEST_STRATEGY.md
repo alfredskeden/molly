@@ -71,4 +71,4 @@ One test per issue scenario the core can show, plus boundaries:
 
 ## Docs
 
-- [ ] `CLAUDE.md` Architecture bullet, `plans/README.md` row, issue #64 rewritten with the agreed spec in Gherkin.
+- [ ] `CLAUDE.md` Architecture bullet, `plans/README.md` row marked done, issue #64 matches what was built.
