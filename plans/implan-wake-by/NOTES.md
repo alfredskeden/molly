@@ -70,7 +70,8 @@ Researched 2026-12-05. Cycle lengths are almost all measured at **night** (EEG/P
 
 - Removed in step 2: the three "plan's bedtime" copies (now `planBedtime`). No other references left (grep for `at(-1)?.kind === 'bedtime'` and `find(... kind === 'bedtime')` in app and core).
 - Kept: `accuracySummary` in `replay.ts` finds a bedtime among started sleeps, not a plan's last; not the same thing.
-- No flags, TODOs or debug code in the diff. Spotted, not in scope: `app/(main)/index.tsx` still ~1470 lines.
+- No flags, TODOs or debug code in the diff.
+- Spotted, not in scope: `e2e/tests/running.spec.ts` "−5 and Done move a running feed's start" fails when run just after the default Day ends (19:00): the dashboard is on the night window and the feed from before 19:00 isn't on the ring. Needs `napWindow: ALL_DAY` like its neighbours. Unrelated to wake-by. Spotted, not in scope: `app/(main)/index.tsx` still ~1470 lines.
 
 ## Open
 
