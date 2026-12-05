@@ -66,6 +66,12 @@ Researched 2026-12-05. Cycle lengths are almost all measured at **night** (EEG/P
 - Refactor first (step 2): `planBedtime` replaces three copies of "last sleep if bedtime" (see above). The running branch of `sleepContext` split so the nap's end can be given. `predictSleep` late-clamp option.
 - Spotted, not in scope: `app/(main)/index.tsx` is ~1470 lines; the new line goes in `features/wake-by/` to avoid growing it further.
 
+## Cleanup sweep (wrap-up)
+
+- Removed in step 2: the three "plan's bedtime" copies (now `planBedtime`). No other references left (grep for `at(-1)?.kind === 'bedtime'` and `find(... kind === 'bedtime')` in app and core).
+- Kept: `accuracySummary` in `replay.ts` finds a bedtime among started sleeps, not a plan's last; not the same thing.
+- No flags, TODOs or debug code in the diff. Spotted, not in scope: `app/(main)/index.tsx` still ~1470 lines.
+
 ## Open
 
 - Later (not this plan): the lock-screen notification; the same idea for the morning wake in the Tomorrow forecast.
